@@ -29,6 +29,7 @@ import {
   useRealtimeInvalidate,
   useLeaveRequests,
   useCorrections,
+  useEmployeeCount,
 } from "@/lib/queries"
 import { freeTownDate, formatClock, STATUS_LABELS } from "@/lib/attendance"
 import { formatDate, cn } from "@/lib/utils"
@@ -58,6 +59,10 @@ export default function HrDashboard() {
 
   const report = useDailyReport(date)
   const recentReports = useDailyReports(7)
+  // "Total employees" must reflect live accounts, not a cutoff snapshot that
+  // was generated before some accounts were deleted.
+  const employeeCount = useEmployeeCount()
+  const totalEmployees = employeeCount.data ?? report.data?.counts.total_employees ?? 0
   const pendingLeave = useLeaveRequests({ status: "pending" })
   const pendingCorrections = useCorrections({ status: "pending" })
   const regenerate = useRegenerateReport()
@@ -136,7 +141,7 @@ export default function HrDashboard() {
     return [
       {
         title: "Total employees",
-        value: counts.total_employees,
+        value: totalEmployees,
         icon: Users,
         variant: "info" as const,
         description: "across all branches",
@@ -177,7 +182,7 @@ export default function HrDashboard() {
         description: "approved leave",
       },
     ]
-  }, [counts, rate])
+  }, [counts, rate, totalEmployees])
 
   const busy = regenerate.isPending || processCutoff.isPending
   const isToday = date === freeTownDate()
