@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { getInitials, getRoleStyles, getRoleLabel, formatDate, formatTime, getDayOfWeek, cn } from "@/lib/utils"
 import { isHrRole } from "@/lib/navigation"
-import { Menu, LogOut, User, Calendar, Clock, Lock, CheckCircle, XCircle, Bell, Fingerprint, ChevronRight } from "lucide-react"
+import { Menu, LogOut, User, Calendar, Clock, Lock, CheckCircle, XCircle, Bell, Fingerprint, ChevronRight, MessageSquare } from "lucide-react"
 import { useUnreadNotificationCount } from "@/lib/queries"
 import Image from "next/image"
 import { HelpButton } from "./help-sheet"
@@ -151,6 +151,19 @@ export function Header({ onMenuClick, title }: HeaderProps) {
           <Button
             variant="ghost"
             size="icon-sm"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => router.push("/chat")}
+            aria-label="Workplace Chat"
+            title="Workplace Chat"
+          >
+            <MessageSquare className="h-5 w-5" />
+          </Button>
+        )}
+
+        {user && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
             className="relative text-muted-foreground hover:text-foreground"
             onClick={() => router.push("/notifications")}
             aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"}
@@ -197,6 +210,10 @@ export function Header({ onMenuClick, title }: HeaderProps) {
               <DropdownMenuItem onClick={() => router.push("/profile")}>
                 <User className="mr-2 h-4 w-4" />
                 <span>My profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/chat")}>
+                <MessageSquare className="mr-2 h-4 w-4" />
+                <span>Workplace chat</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { setShowChangePassword(true); setPasswordResult(null) }}>
                 <Lock className="mr-2 h-4 w-4" />

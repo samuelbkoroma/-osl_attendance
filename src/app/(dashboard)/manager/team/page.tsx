@@ -19,6 +19,10 @@ import {
 } from "@/lib/queries"
 import { freeTownDate, formatClock, formatMinutesLate, SOURCE_LABELS, SOURCE_STYLES } from "@/lib/attendance"
 import { getInitials, getEmploymentStatusLabel, cn } from "@/lib/utils"
+import { useAuth } from "@/providers/auth-provider"
+import { canRemoveEmployee } from "@/lib/permissions"
+import { EmployeeRemovalDialog } from "@/components/employees/employee-removal-dialog"
+import type { Employee } from "@/types"
 import {
   Users,
   Search,
@@ -35,6 +39,7 @@ import {
   MapPin,
   AlertTriangle,
   ExternalLink,
+  RotateCcw,
 } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -51,13 +56,29 @@ const FILTERS: Array<{ value: TeamFilter; label: string }> = [
 
 export default function ManagerTeamPage() {
   const queryClient = useQueryClient()
+  const { user } = useAuth()
   const today = freeTownDate()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<TeamFilter>("all")
+  const [removeTarget, setRemoveTarget] = useState<Employee | null>(null)
 
   const myEmployee = useMyEmployee()
   const branchId = myEmployee.data?.employee.branch_id
   const branch = myEmployee.data?.employee.branch
+
+  const removalActor = useMemo(
+    () =>
+      user
+        ? {
+            userId: user.id,
+            role: user.role,
+            rank: myEmployee.data?.employee.rank ?? null,
+            branchId: myEmployee.data?.employee.branch_id ?? null,
+            employeeId: myEmployee.data?.employee.id ?? null,
+          }
+        : null,
+    [user, myEmployee.data]
+  )
 
   const employees = useEmployees({ branchId, limit: 400 })
   const attendance = useAttendance({ date: today, branchId })
@@ -259,6 +280,14 @@ export default function ManagerTeamPage() {
             {filtered.map((emp) => {
               const rec = recordByEmployee.get(emp.id)
               const isActive = emp.employment_status === "active"
+              const canRemove = canRemoveEmployee(removalActor, {
+                id: emp.id,
+                userId: emp.user_id,
+                branchId: emp.branch_id,
+                rank: emp.rank,
+                role: emp.profile?.role ?? null,
+              }).allowed
+              const isSuspended = emp.employment_status === "inactive"
               return (
                 <Card
                   key={emp.id}
@@ -395,6 +424,34 @@ export default function ManagerTeamPage() {
                         </p>
                       )}
                     </div>
+
+                    {canRemove && (
+                      <div className="flex justify-end border-t pt-2.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={cn(
+                            "h-7 gap-1.5 px-2 text-[11px]",
+                            isSuspended
+                              ? "text-muted-foreground hover:text-foreground"
+                              : "text-muted-foreground hover:text-destructive"
+                          )}
+                          onClick={() => setRemoveTarget(emp)}
+                        >
+                          {isSuspended ? (
+                            <>
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              Restore / delete
+                            </>
+                          ) : (
+                            <>
+                              <UserX className="h-3.5 w-3.5" />
+                              Remove
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )
@@ -407,6 +464,16 @@ export default function ManagerTeamPage() {
           checked in, then follow up directly. Leave and correction requests are reviewed by HR.
         </Callout>
       </div>
+
+      {removeTarget && (
+        <EmployeeRemovalDialog
+          employee={removeTarget}
+          actor={removalActor}
+          open
+          onOpenChange={(open) => !open && setRemoveTarget(null)}
+          onDone={() => queryClient.invalidateQueries()}
+        />
+      )}
     </DashboardLayout>
   )
 }

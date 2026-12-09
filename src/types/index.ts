@@ -384,6 +384,29 @@ export interface AppNotification {
   created_at: string
 }
 
+export type ChatVisibility = "all" | "directors" | "hr_only" | "managers" | "custom"
+
+export interface ChatMessage {
+  id: string
+  author_id: string | null
+  author_name: string | null
+  author_role: string | null
+  author_avatar_url: string | null
+  content: string
+  visibility: ChatVisibility
+  recipient_roles: string[] | null
+  is_announcement: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface CreateChatMessageInput {
+  content: string
+  visibility?: ChatVisibility
+  recipient_roles?: string[]
+  is_announcement?: boolean
+}
+
 /** A queued/sent missed-clock-in alert email (public.email_outbox). */
 export interface EmailOutboxItem {
   id: string

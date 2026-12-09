@@ -186,6 +186,37 @@ export function getSessionDuration(start: string | Date, end?: string | Date | n
   return `${minutes}m`
 }
 
+/** Total minutes between two instants; falls back to now when no end. */
+export function getSessionDurationMinutes(start: string | Date, end?: string | Date | null): number {
+  const startTime = new Date(start).getTime()
+  const endTime = end ? new Date(end).getTime() : Date.now()
+  const diffMs = endTime - startTime
+  if (diffMs <= 0) return 0
+  return Math.floor(diffMs / (1000 * 60))
+}
+
+/** Format total minutes as "Xh Ym". */
+export function formatMinutes(totalMinutes: number): string {
+  if (totalMinutes <= 0) return "0m"
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (hours > 0) return `${hours}h ${minutes}m`
+  return `${minutes}m`
+}
+
+/** Sum up worked minutes from attendance records. */
+export function getTotalMinutesWorked(
+  records: Array<{ check_in: string | null; check_out: string | null; status?: string }>
+): number {
+  let total = 0
+  for (const r of records) {
+    if (!r.check_in) continue
+    if (r.status === "rest_day" || r.status === "holiday" || r.status === "on_leave") continue
+    total += getSessionDurationMinutes(r.check_in, r.check_out)
+  }
+  return total
+}
+
 export function getInitials(name: string | null | undefined): string {
   return (name ?? "")
     .split(" ")

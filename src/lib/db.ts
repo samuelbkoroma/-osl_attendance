@@ -13,10 +13,12 @@ import type {
   AttendanceStatus,
   AuditLog,
   Branch,
+  ChatMessage,
   CheckInResult,
   CheckOutResult,
   CorrectionRequest,
   CorrectionStatus,
+  CreateChatMessageInput,
   CutoffRunResult,
   DailyAttendanceReport,
   Department,
@@ -142,6 +144,11 @@ export async function updateBranch(id: string, patch: Partial<Branch>): Promise<
   return unwrap(await supabase.from("branches").update(patch).eq("id", id).select("*").single())
 }
 
+export async function deleteBranch(id: string): Promise<void> {
+  const supabase = getClient()
+  await unwrap(await supabase.from("branches").delete().eq("id", id).select("id"))
+}
+
 export async function getDepartments(branchId?: string): Promise<Department[]> {
   const supabase = getClient()
   let query = supabase
@@ -164,6 +171,11 @@ export async function updateDepartment(id: string, patch: Partial<Department>): 
   return unwrap(await supabase.from("departments").update(patch).eq("id", id).select("*").single())
 }
 
+export async function deleteDepartment(id: string): Promise<void> {
+  const supabase = getClient()
+  await unwrap(await supabase.from("departments").delete().eq("id", id).select("id"))
+}
+
 export async function getTeams(departmentId?: string): Promise<Team[]> {
   const supabase = getClient()
   let query = supabase.from("teams").select("*").order("name")
@@ -181,6 +193,11 @@ export async function createTeam(
 export async function updateTeam(id: string, patch: Partial<Team>): Promise<Team> {
   const supabase = getClient()
   return unwrap(await supabase.from("teams").update(patch).eq("id", id).select("*").single())
+}
+
+export async function deleteTeam(id: string): Promise<void> {
+  const supabase = getClient()
+  await unwrap(await supabase.from("teams").delete().eq("id", id).select("id"))
 }
 
 export async function getSchedules(opts: { activeOnly?: boolean } = {}): Promise<WorkSchedule[]> {
@@ -341,10 +358,27 @@ export async function updateEmployee(id: string, patch: Partial<Employee>): Prom
   return unwrap(await supabase.from("employees").update(patch).eq("id", id).select("*").single())
 }
 
+export type EmployeeRemovalMode = "temporary" | "permanent"
+
+export async function deleteEmployee(
+  id: string,
+  mode: EmployeeRemovalMode = "permanent"
+): Promise<void> {
+  const res = await fetch(`/api/employees?id=${encodeURIComponent(id)}&mode=${mode}`, {
+    method: "DELETE",
+  })
+  const json = await res.json()
+  if (!res.ok) {
+    throw new Error(json.error || "Failed to delete employee")
+  }
+}
+
 export type EmployeeAdminAction =
   | { action: "reset_password"; employeeId: string }
   | { action: "set_role"; userId: string; role: UserRole }
   | { action: "set_profile_active"; userId: string; isActive: boolean }
+  | { action: "terminate_employee"; employeeId: string }
+  | { action: "restore_employee"; employeeId: string }
 
 export interface EmployeeAdminResult {
   success: boolean
@@ -808,3 +842,37 @@ export async function getEmployeeCount(filters: { branchId?: string } = {}): Pro
   if (error) throw new Error(error.message)
   return count ?? 0
 }
+
+// ---------------------------------------------------------------------------
+// Workplace Chat
+// ---------------------------------------------------------------------------
+
+export async function getChatMessages(limit = 100): Promise<ChatMessage[]> {
+  const supabase = getClient()
+  return (await unwrap(
+    supabase
+      .from("chat_messages")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit)
+  )) as ChatMessage[]
+}
+
+export async function sendChatMessage(input: CreateChatMessageInput): Promise<ChatMessage> {
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  })
+  const json = await res.json()
+  if (!res.ok) {
+    throw new Error(json.error || "Failed to send message")
+  }
+  return json.message as ChatMessage
+}
+
+export async function deleteChatMessage(id: string): Promise<void> {
+  const supabase = getClient()
+  await unwrap(await supabase.from("chat_messages").delete().eq("id", id).select("id"))
+}
+

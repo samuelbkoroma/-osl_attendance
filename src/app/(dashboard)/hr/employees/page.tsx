@@ -39,6 +39,7 @@ import {
   useCreateEmployee,
   useUpdateEmployee,
   useEmployeeAdminAction,
+  useMyEmployee,
 } from "@/lib/queries"
 import type { Employee, EmployeeRank, EmploymentStatus, IssuedEmployee, UserRole } from "@/types"
 import {
@@ -53,9 +54,11 @@ import {
   cn,
 } from "@/lib/utils"
 import { canManageSettings } from "@/lib/navigation"
+import { canRemoveEmployee } from "@/lib/permissions"
 import { useAuth } from "@/providers/auth-provider"
 import { downloadCSV } from "@/lib/export"
 import { ImportDialog } from "./import-dialog"
+import { EmployeeRemovalDialog } from "@/components/employees/employee-removal-dialog"
 import { freeTownDate } from "@/lib/attendance"
 import {
   Users,
@@ -76,6 +79,7 @@ import {
   Building2,
   CalendarDays,
   UserCog,
+  Trash2,
 } from "lucide-react"
 
 const STATUS_OPTIONS: EmploymentStatus[] = ["active", "inactive", "on_leave", "terminated"]
@@ -112,6 +116,7 @@ export default function HrEmployeesPage() {
   const [addOpen, setAddOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [detail, setDetail] = useState<Employee | null>(null)
+  const [removeTarget, setRemoveTarget] = useState<Employee | null>(null)
   const [credentials, setCredentials] = useState<IssuedEmployee | null>(null)
 
   // Add-employee form
@@ -134,6 +139,21 @@ export default function HrEmployeesPage() {
   const createEmployee = useCreateEmployee()
   const updateEmployee = useUpdateEmployee()
   const adminAction = useEmployeeAdminAction()
+  const myEmployee = useMyEmployee()
+
+  const removalActor = useMemo(
+    () =>
+      user
+        ? {
+            userId: user.id,
+            role: user.role,
+            rank: myEmployee.data?.employee.rank ?? null,
+            branchId: myEmployee.data?.employee.branch_id ?? null,
+            employeeId: myEmployee.data?.employee.id ?? null,
+          }
+        : null,
+    [user, myEmployee.data]
+  )
 
   const rows = useMemo(() => employees.data ?? [], [employees.data])
   const pager = usePagination(rows, 20)
@@ -287,6 +307,15 @@ export default function HrEmployeesPage() {
 
   const detailProfileActive = detail?.profile?.is_active ?? true
   const detailRole = detail?.profile?.role ?? "employee"
+  const detailCanRemove = detail
+    ? canRemoveEmployee(removalActor, {
+        id: detail.id,
+        userId: detail.user_id,
+        branchId: detail.branch_id,
+        rank: detail.rank,
+        role: detail.profile?.role ?? null,
+      }).allowed
+    : false
 
   return (
     <DashboardLayout title="Employees">
@@ -1048,6 +1077,29 @@ export default function HrEmployeesPage() {
                   )}
                 </div>
               ) : null}
+
+              {detailCanRemove && (
+                <div className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/[0.03] p-3.5">
+                  <SectionHeading
+                    title="Remove employee"
+                    description="Suspend temporarily or delete permanently"
+                    icon={Trash2}
+                  />
+                  <p className="text-[11.5px] leading-5 text-muted-foreground">
+                    Suspending keeps the record, attendance and leave history and can be undone. Permanent deletion
+                    erases the employee and their history for good.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive hover:border-destructive/40 hover:text-destructive"
+                    onClick={() => setRemoveTarget(detail)}
+                  >
+                    <UserX className="mr-2 h-4 w-4" />
+                    Remove employee
+                  </Button>
+                </div>
+              )}
             </div>
           )}
           <DialogFooter>
@@ -1057,6 +1109,19 @@ export default function HrEmployeesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {removeTarget && (
+        <EmployeeRemovalDialog
+          employee={removeTarget}
+          actor={removalActor}
+          open
+          onOpenChange={(open) => !open && setRemoveTarget(null)}
+          onDone={() => {
+            setDetail(null)
+            employees.refetch()
+          }}
+        />
+      )}
     </DashboardLayout>
   )
 }

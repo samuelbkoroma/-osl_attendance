@@ -7,6 +7,7 @@ import {
   FileClock,
   History,
   LayoutDashboard,
+  MessageSquare,
   Settings,
   UserCircle,
   Users,
@@ -27,6 +28,7 @@ export interface NavGroup {
 }
 
 const accountItems: NavItem[] = [
+  { label: "Workplace Chat", href: "/chat", icon: MessageSquare, description: "Discussions & announcements" },
   { label: "Notifications", href: "/notifications", icon: Bell, description: "Alerts and updates" },
   { label: "My Profile", href: "/profile", icon: UserCircle, description: "Your details and security" },
 ]

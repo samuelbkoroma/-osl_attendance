@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { generateTempPassword } from "@/lib/password"
+import { canRemoveEmployee, type RemovalMode } from "@/lib/permissions"
+import type { EmployeeRank } from "@/types"
 
 const USER_ROLES = ["super_admin", "hr_admin", "hr_officer", "branch_manager", "employee"] as const
 const EMPLOYMENT_STATUSES = ["active", "inactive", "on_leave", "terminated"] as const
@@ -15,7 +17,13 @@ const EMPLOYEE_RANKS = [
   "intern",
 ] as const
 
-async function getCaller(): Promise<{ userId: string; role: string } | null> {
+async function getCaller(): Promise<{
+  userId: string
+  role: string
+  employeeId: string | null
+  branchId: string | null
+  rank: EmployeeRank | null
+} | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
@@ -26,7 +34,74 @@ async function getCaller(): Promise<{ userId: string; role: string } | null> {
     .eq("id", user.id)
     .maybeSingle()
   if (!profile || (profile as { is_active: boolean }).is_active === false) return null
-  return { userId: user.id, role: (profile as { role: string }).role }
+
+  const { data: employee } = await admin
+    .from("employees")
+    .select("id, branch_id, rank")
+    .eq("user_id", user.id)
+    .maybeSingle()
+
+  return {
+    userId: user.id,
+    role: (profile as { role: string }).role,
+    employeeId: (employee as { id: string } | null)?.id ?? null,
+    branchId: (employee as { branch_id: string } | null)?.branch_id ?? null,
+    rank: (employee as { rank: EmployeeRank } | null)?.rank ?? null,
+  }
+}
+
+interface RemovalTargetRow {
+  id: string
+  user_id: string | null
+  full_name: string
+  work_email: string | null
+  branch_id: string
+  rank: EmployeeRank
+  employment_status: string
+  role: string | null
+}
+
+/** Loads the employee plus their linked profile role for authorization. */
+async function loadRemovalTarget(
+  admin: ReturnType<typeof createAdminClient>,
+  employeeId: string
+): Promise<RemovalTargetRow | null> {
+  const { data: employee } = await admin
+    .from("employees")
+    .select("id, user_id, full_name, work_email, branch_id, rank, employment_status")
+    .eq("id", employeeId)
+    .maybeSingle()
+
+  if (!employee) return null
+
+  let role: string | null = null
+  if (employee.user_id) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("role")
+      .eq("id", employee.user_id)
+      .maybeSingle()
+    role = (profile as { role: string } | null)?.role ?? null
+  }
+
+  return { ...(employee as Omit<RemovalTargetRow, "role">), role }
+}
+
+async function writeAudit(
+  admin: ReturnType<typeof createAdminClient>,
+  actor: { userId: string; role: string },
+  action: string,
+  employeeId: string,
+  details: Record<string, unknown>
+) {
+  await admin.from("audit_logs").insert({
+    actor_id: actor.userId,
+    actor_role: actor.role,
+    action,
+    entity: "employees",
+    entity_id: employeeId,
+    details,
+  })
 }
 
 function isHrAdmin(role: string): boolean {
@@ -186,12 +261,59 @@ export async function PATCH(request: Request) {
     if (!caller) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
     }
-    if (!isHrAdmin(caller.role)) {
-      return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
-    }
 
     const body = await request.json()
     const admin = createAdminClient()
+
+    if (body.action === "restore_employee") {
+      const { employeeId } = body
+      if (!employeeId) return NextResponse.json({ error: "employeeId is required" }, { status: 400 })
+
+      const target = await loadRemovalTarget(admin, employeeId)
+      if (!target) return NextResponse.json({ error: "Employee not found" }, { status: 404 })
+
+      const decision = canRemoveEmployee(caller, {
+        id: target.id,
+        userId: target.user_id,
+        branchId: target.branch_id,
+        rank: target.rank,
+        role: target.role,
+      })
+      if (!decision.allowed) {
+        return NextResponse.json({ error: decision.reason ?? "Insufficient permissions" }, { status: 403 })
+      }
+
+      // Restoring is the reverse of a temporary removal: re-activate the record,
+      // the profile and (importantly) lift the auth ban so sign-in works again.
+      const { error: empError } = await admin
+        .from("employees")
+        .update({ employment_status: "active" })
+        .eq("id", employeeId)
+      if (empError) return NextResponse.json({ error: empError.message }, { status: 400 })
+
+      if (target.user_id) {
+        await admin.from("profiles").update({ is_active: true }).eq("id", target.user_id)
+        const { error: banError } = await admin.auth.admin.updateUserById(target.user_id, {
+          ban_duration: "none",
+        })
+        if (banError) {
+          return NextResponse.json(
+            { error: `Employee restored but the sign-in account could not be updated: ${banError.message}` },
+            { status: 400 }
+          )
+        }
+      }
+
+      await writeAudit(admin, caller, "employee.restored", employeeId, {
+        full_name: target.full_name,
+      })
+
+      return NextResponse.json({ success: true })
+    }
+
+    if (!isHrAdmin(caller.role)) {
+      return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
+    }
 
     if (body.action === "reset_password") {
       const { employeeId } = body
@@ -271,7 +393,141 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: true })
     }
 
+    if (body.action === "terminate_employee") {
+      const { employeeId } = body
+      if (!employeeId) return NextResponse.json({ error: "employeeId is required" }, { status: 400 })
+
+      const { data: employee } = await admin
+        .from("employees")
+        .select("id, user_id, full_name")
+        .eq("id", employeeId)
+        .maybeSingle()
+
+      if (!employee) return NextResponse.json({ error: "Employee not found" }, { status: 404 })
+
+      const { error: empErr } = await admin
+        .from("employees")
+        .update({ employment_status: "terminated" })
+        .eq("id", employeeId)
+
+      if (empErr) return NextResponse.json({ error: empErr.message }, { status: 400 })
+
+      if (employee.user_id) {
+        try {
+          await admin.auth.admin.updateUserById(employee.user_id, {
+            ban_duration: "876000h",
+          })
+          await admin.from("profiles").update({ is_active: false }).eq("id", employee.user_id)
+        } catch (authErr) {
+          console.error("Failed to ban auth user during termination:", authErr)
+        }
+      }
+
+      return NextResponse.json({ success: true })
+    }
+
     return NextResponse.json({ error: "Unknown action" }, { status: 400 })
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Internal server error" },
+      { status: 500 }
+    )
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const caller = await getCaller()
+    if (!caller) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
+    }
+
+    const { searchParams } = new URL(request.url)
+    const employeeId = searchParams.get("id")
+    const mode = (searchParams.get("mode") ?? "permanent") as RemovalMode
+
+    if (!employeeId) {
+      return NextResponse.json({ error: "Employee ID is required" }, { status: 400 })
+    }
+    if (mode !== "temporary" && mode !== "permanent") {
+      return NextResponse.json({ error: "mode must be temporary or permanent" }, { status: 400 })
+    }
+
+    const admin = createAdminClient()
+    const target = await loadRemovalTarget(admin, employeeId)
+    if (!target) {
+      return NextResponse.json({ error: "Employee not found" }, { status: 404 })
+    }
+
+    const decision = canRemoveEmployee(caller, {
+      id: target.id,
+      userId: target.user_id,
+      branchId: target.branch_id,
+      rank: target.rank,
+      role: target.role,
+    })
+    if (!decision.allowed) {
+      return NextResponse.json({ error: decision.reason ?? "Insufficient permissions" }, { status: 403 })
+    }
+
+    if (mode === "temporary") {
+      // Suspend: keep the employee, placements and history, but make the record
+      // inactive and cut off sign-in. Fully reversible via restore_employee.
+      const { error: empError } = await admin
+        .from("employees")
+        .update({ employment_status: "inactive" })
+        .eq("id", employeeId)
+      if (empError) return NextResponse.json({ error: empError.message }, { status: 400 })
+
+      if (target.user_id) {
+        await admin.from("profiles").update({ is_active: false }).eq("id", target.user_id)
+        const { error: banError } = await admin.auth.admin.updateUserById(target.user_id, {
+          ban_duration: "876000h",
+        })
+        if (banError) {
+          console.error("Failed to suspend auth user:", banError)
+        }
+      }
+
+      await writeAudit(admin, caller, "employee.suspended", employeeId, {
+        full_name: target.full_name,
+        mode: "temporary",
+      })
+
+      return NextResponse.json({
+        success: true,
+        message: `${target.full_name} was temporarily removed. History is kept and access can be restored.`,
+      })
+    }
+
+    // Permanent: erase the login account and the employee row. Attendance,
+    // leave and correction history cascade with the employee.
+    if (target.user_id) {
+      const { error: authError } = await admin.auth.admin.deleteUser(target.user_id)
+      if (authError) {
+        return NextResponse.json(
+          { error: `Could not delete the sign-in account: ${authError.message}` },
+          { status: 400 }
+        )
+      }
+    }
+
+    const { error: deleteError } = await admin
+      .from("employees")
+      .delete()
+      .eq("id", employeeId)
+
+    if (deleteError) {
+      return NextResponse.json({ error: deleteError.message }, { status: 400 })
+    }
+
+    await writeAudit(admin, caller, "employee.deleted", employeeId, {
+      full_name: target.full_name,
+      mode: "permanent",
+      work_email: target.work_email,
+    })
+
+    return NextResponse.json({ success: true, message: `Deleted ${target.full_name}` })
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Internal server error" },

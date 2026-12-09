@@ -39,7 +39,7 @@ import {
   SOURCE_LABELS,
   SOURCE_STYLES,
 } from "@/lib/attendance"
-import { formatDateShort, cn } from "@/lib/utils"
+import { formatDateShort, cn, getTotalMinutesWorked, formatMinutes } from "@/lib/utils"
 import { downloadCSV, downloadExcel } from "@/lib/export"
 import {
   History,
@@ -145,6 +145,7 @@ export default function EmployeeAttendancePage() {
     const onLeave = worked.filter((r) => r.status === "on_leave").length
     const lateMinutes = worked.reduce((sum, r) => sum + (r.minutes_late || 0), 0)
     const rate = worked.length > 0 ? Math.round(((present + late) / worked.length) * 100) : 0
+    const totalHoursMinutes = getTotalMinutesWorked(rows)
 
     const sorted = [...worked].sort((a, b) => (a.work_date < b.work_date ? 1 : -1))
     let onTimeStreak = 0
@@ -154,7 +155,7 @@ export default function EmployeeAttendancePage() {
       else continue
     }
 
-    return { worked: worked.length, present, late, absent, onLeave, lateMinutes, rate, onTimeStreak }
+    return { worked: worked.length, present, late, absent, onLeave, lateMinutes, rate, onTimeStreak, totalHoursMinutes }
   }, [rows])
 
   const exportRows = useMemo(
@@ -270,7 +271,7 @@ export default function EmployeeAttendancePage() {
           </Button>
         </PageHeader>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <StatCard
             title="Attendance rate"
             value={`${summary.rate}%`}
@@ -298,6 +299,13 @@ export default function EmployeeAttendancePage() {
             description={`${summary.onLeave} day${summary.onLeave === 1 ? "" : "s"} on leave`}
             icon={XCircle}
             variant="destructive"
+          />
+          <StatCard
+            title="Hours this month"
+            value={formatMinutes(summary.totalHoursMinutes)}
+            description={monthLabel(month)}
+            icon={FileClock}
+            variant="success"
           />
         </div>
 

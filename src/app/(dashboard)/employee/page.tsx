@@ -49,6 +49,9 @@ import {
   formatDate,
   getDayOfWeek,
   getSessionDuration,
+  getSessionDurationMinutes,
+  getTotalMinutesWorked,
+  formatMinutes,
   cn,
 } from "@/lib/utils"
 import { getBestEffortPosition, getCurrentPosition, isWithinDynamicCenter } from "@/lib/geofence"
@@ -92,6 +95,12 @@ export default function EmployeeDashboard() {
   const weekFrom = useMemo(() => freeTownDate(new Date(now.getTime() - 6 * 86400000)), [now])
   const weekTo = useMemo(() => freeTownDate(now), [now])
   const week = useMyAttendance({ from: weekFrom, to: weekTo })
+  const monthFrom = useMemo(() => {
+    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1))
+    return d.toISOString().slice(0, 10)
+  }, [now])
+  const monthTo = useMemo(() => freeTownDate(now), [now])
+  const month = useMyAttendance({ from: monthFrom, to: monthTo })
 
   useRealtimeInvalidate(
     ["attendance_records", "notifications"],
@@ -121,6 +130,13 @@ export default function EmployeeDashboard() {
   const weekPresent = weekWorked.filter((r) => r.status === "present" || r.status === "late").length
   const weekOnTime = weekWorked.filter((r) => r.status === "present").length
   const weekLate = weekWorked.filter((r) => r.status === "late").length
+  const weekHoursMinutes = useMemo(() => getTotalMinutesWorked(weekRows), [weekRows])
+  const monthRows = useMemo(() => month.data ?? [], [month.data])
+  const monthHoursMinutes = useMemo(() => getTotalMinutesWorked(monthRows), [monthRows])
+  const todayHoursMinutes = useMemo(
+    () => (record?.check_in ? getSessionDurationMinutes(record.check_in, record.check_out) : 0),
+    [record]
+  )
 
   const locationRequired = !!branch?.require_location || !!settings?.require_location
   const hasBranchCoords = branch?.latitude != null && branch?.longitude != null
@@ -622,6 +638,27 @@ export default function EmployeeDashboard() {
                             ? "destructive"
                             : "default"
                     }
+                  />
+                  <StatCard
+                    title="Hours today"
+                    value={formatMinutes(todayHoursMinutes)}
+                    description={record?.check_in ? (record?.check_out ? "Completed" : "In progress") : workday ? "Not started" : "—"}
+                    icon={Clock3}
+                    variant="default"
+                  />
+                  <StatCard
+                    title="Hours this week"
+                    value={formatMinutes(weekHoursMinutes)}
+                    description="last 7 days"
+                    icon={Timer}
+                    variant="info"
+                  />
+                  <StatCard
+                    title="Hours this month"
+                    value={formatMinutes(monthHoursMinutes)}
+                    description={new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                    icon={CalendarDays}
+                    variant="success"
                   />
                 </div>
 

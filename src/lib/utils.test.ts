@@ -15,6 +15,9 @@ import {
   getEmploymentStatusLabel,
   getEmploymentStatusStyles,
   getSessionDuration,
+  getSessionDurationMinutes,
+  formatMinutes,
+  getTotalMinutesWorked,
   getInitials,
   getAttendanceRate,
   formatWorkTime,
@@ -217,3 +220,45 @@ describe("schedule helpers", () => {
     ).toBe("Schedule TBD")
   })
 })
+
+describe("work duration helpers", () => {
+  it("computes duration minutes accurately", () => {
+    const start = "2026-10-28T08:00:00Z"
+    const end = "2026-10-28T16:30:00Z"
+    expect(getSessionDurationMinutes(start, end)).toBe(510)
+  })
+
+  it("formats minutes to hours and minutes", () => {
+    expect(formatMinutes(0)).toBe("0m")
+    expect(formatMinutes(45)).toBe("45m")
+    expect(formatMinutes(60)).toBe("1h 0m")
+    expect(formatMinutes(510)).toBe("8h 30m")
+  })
+
+  it("calculates total minutes worked ignoring non-work status", () => {
+    const records = [
+      {
+        check_in: "2026-10-26T08:00:00Z",
+        check_out: "2026-10-26T16:00:00Z",
+        status: "present",
+      },
+      {
+        check_in: "2026-10-27T08:30:00Z",
+        check_out: "2026-10-27T16:30:00Z",
+        status: "late",
+      },
+      {
+        check_in: "2026-10-28T08:00:00Z",
+        check_out: "2026-10-28T16:00:00Z",
+        status: "on_leave",
+      },
+      {
+        check_in: null,
+        check_out: null,
+        status: "absent",
+      },
+    ]
+    expect(getTotalMinutesWorked(records)).toBe(960)
+  })
+})
+

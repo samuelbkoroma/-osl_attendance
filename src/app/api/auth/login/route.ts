@@ -60,6 +60,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Verify employee record is not terminated
+    const { data: empCheck } = await adminSupabase
+      .from("employees")
+      .select("employment_status, full_name")
+      .or(`work_email.ilike.${email},personal_email.ilike.${email}`)
+      .maybeSingle()
+
+    if (empCheck && empCheck.employment_status === "terminated") {
+      return NextResponse.json(
+        { error: "This employee account has been terminated. Access is revoked." },
+        { status: 403 }
+      )
+    }
+
     const { data: profile } = await adminSupabase
       .from("profiles")
       .select("is_active, must_change_password")

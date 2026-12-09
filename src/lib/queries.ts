@@ -10,6 +10,7 @@ import * as db from "@/lib/db"
 import type {
   AttendanceStatus,
   CorrectionStatus,
+  CreateChatMessageInput,
   EmploymentStatus,
   LeaveStatus,
   LeaveType,
@@ -44,6 +45,7 @@ export const qk = {
   auditLogs: (limit: number) => ["audit-logs", limit] as const,
   emailOutbox: (limit: number) => ["email-outbox", limit] as const,
   employeeCount: (branchId?: string) => ["employee-count", branchId ?? "all"] as const,
+  chatMessages: (limit?: number) => ["chat-messages", limit ?? 100] as const,
 }
 
 // ---------------------------------------------------------------------------
@@ -126,7 +128,20 @@ export function useUpdateBranch() {
   })
 }
 
+export function useDeleteBranch() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => db.deleteBranch(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["branches"] })
+      queryClient.invalidateQueries({ queryKey: ["departments"] })
+      queryClient.invalidateQueries({ queryKey: ["employees"] })
+    },
+  })
+}
+
 export function useDepartments(branchId?: string) {
+  const queryClient = useQueryClient()
   return useQuery({
     queryKey: qk.departments(branchId),
     queryFn: () => db.getDepartments(branchId),
@@ -151,6 +166,17 @@ export function useUpdateDepartment() {
   })
 }
 
+export function useDeleteDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => db.deleteDepartment(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["departments"] })
+      queryClient.invalidateQueries({ queryKey: ["teams"] })
+    },
+  })
+}
+
 export function useTeams(departmentId?: string) {
   return useQuery({
     queryKey: qk.teams(departmentId),
@@ -172,6 +198,14 @@ export function useUpdateTeam() {
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Parameters<typeof db.updateTeam>[1] }) =>
       db.updateTeam(id, patch),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["teams"] }),
+  })
+}
+
+export function useDeleteTeam() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => db.deleteTeam(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["teams"] }),
   })
 }
@@ -282,6 +316,26 @@ export function useEmployeeAdminAction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] })
       queryClient.invalidateQueries({ queryKey: ["employee"] })
+      queryClient.invalidateQueries({ queryKey: ["employee-count"] })
+      queryClient.invalidateQueries({ queryKey: ["my-employee"] })
+    },
+  })
+}
+
+export function useDeleteEmployee() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, mode }: { id: string; mode: db.EmployeeRemovalMode }) =>
+      db.deleteEmployee(id, mode),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["employees"] })
+      queryClient.invalidateQueries({ queryKey: ["employee"] })
+      queryClient.invalidateQueries({ queryKey: ["employee-count"] })
+      queryClient.invalidateQueries({ queryKey: ["attendance"] })
+      queryClient.invalidateQueries({ queryKey: ["leave"] })
+      queryClient.invalidateQueries({ queryKey: ["corrections"] })
+      queryClient.invalidateQueries({ queryKey: ["daily-report"] })
+      queryClient.invalidateQueries({ queryKey: ["daily-reports"] })
     },
   })
 }
@@ -655,6 +709,39 @@ export function useEmployeeCount(branchId?: string) {
     queryKey: qk.employeeCount(branchId),
     queryFn: () => db.getEmployeeCount({ branchId }),
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Workplace Chat
+// ---------------------------------------------------------------------------
+
+export function useChatMessages(limit = 100) {
+  return useQuery({
+    queryKey: qk.chatMessages(limit),
+    queryFn: () => db.getChatMessages(limit),
+    staleTime: 5 * 1000,
+    refetchInterval: 15 * 1000,
+  })
+}
+
+export function useSendChatMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CreateChatMessageInput) => db.sendChatMessage(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["chat-messages"] })
+    },
+  })
+}
+
+export function useDeleteChatMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => db.deleteChatMessage(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["chat-messages"] })
+    },
   })
 }
 
