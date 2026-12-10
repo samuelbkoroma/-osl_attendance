@@ -704,6 +704,19 @@ export function useUpdateProfile() {
   })
 }
 
+export function useUpdateAccount() {
+  const queryClient = useQueryClient()
+  const { refreshSession } = useAuth()
+  return useMutation({
+    mutationFn: (input: db.UpdateOwnAccountInput) => db.updateOwnAccount(input),
+    onSuccess: async () => {
+      await refreshSession()
+      queryClient.invalidateQueries({ queryKey: qk.myEmployee })
+      queryClient.invalidateQueries({ queryKey: ["employees"] })
+    },
+  })
+}
+
 export function useEmployeeCount(branchId?: string) {
   return useQuery({
     queryKey: qk.employeeCount(branchId),

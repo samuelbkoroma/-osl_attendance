@@ -99,6 +99,37 @@ export async function updateProfileSelf(patch: {
   return unwrap(await supabase.from("profiles").update(patch).eq("id", user.id).select("*").single())
 }
 
+export interface UpdateOwnAccountInput {
+  full_name?: string
+  phone?: string | null
+  email?: string
+  /** Required only when the email address changes. */
+  currentPassword?: string
+}
+
+export interface UpdateOwnAccountResult {
+  success: boolean
+  unchanged?: boolean
+  emailChanged?: boolean
+}
+
+/**
+ * Self-service profile update. The route enforces which fields are writable
+ * and re-verifies the password before changing the sign-in email.
+ */
+export async function updateOwnAccount(
+  input: UpdateOwnAccountInput
+): Promise<UpdateOwnAccountResult> {
+  const res = await fetch("/api/account/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || "Could not update your account")
+  return data as UpdateOwnAccountResult
+}
+
 export async function getOrgSettings(): Promise<OrgSettings | null> {
   const supabase = getClient()
   const { data } = await supabase.from("org_settings").select("*").eq("id", 1).maybeSingle()
@@ -145,8 +176,11 @@ export async function updateBranch(id: string, patch: Partial<Branch>): Promise<
 }
 
 export async function deleteBranch(id: string): Promise<void> {
-  const supabase = getClient()
-  await unwrap(await supabase.from("branches").delete().eq("id", id).select("id"))
+  const res = await fetch(`/api/branches?id=${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || "Could not delete branch")
 }
 
 export async function getDepartments(branchId?: string): Promise<Department[]> {

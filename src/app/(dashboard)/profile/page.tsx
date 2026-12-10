@@ -10,16 +10,14 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { AvatarUploader } from "@/components/profile/avatar-uploader"
 import { QRBadgeModal } from "@/components/attendance/qr-badge-modal"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Callout } from "@/components/ui/callout"
 import { useToast } from "@/providers/toast-provider"
-import { useMyEmployee, useUpdateProfile } from "@/lib/queries"
+import { useMyEmployee, useUpdateAccount } from "@/lib/queries"
 import {
-  getInitials,
   getRoleStyles,
   getRoleLabel,
   formatDate,
@@ -46,6 +44,8 @@ import {
   Users,
   KeyRound,
   QrCode,
+  Eye,
+  EyeOff,
 } from "lucide-react"
 
 export default function ProfilePage() {
@@ -54,21 +54,40 @@ export default function ProfilePage() {
   const { success, error: toastError } = useToast()
 
   const myEmployee = useMyEmployee()
-  const updateProfile = useUpdateProfile()
+  const updateAccount = useUpdateAccount()
 
   const [fullName, setFullName] = useState("")
+  const [phone, setPhone] = useState("")
+  const [email, setEmail] = useState("")
+  const [currentPassword, setCurrentPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [badgeOpen, setBadgeOpen] = useState(false)
-  const initializedRef = useRef(false)
+  const initializedUserRef = useRef(false)
+  const initializedEmployeeRef = useRef(false)
 
   useEffect(() => {
-    if (user && !initializedRef.current) {
-      initializedRef.current = true
+    if (user && !initializedUserRef.current) {
+      initializedUserRef.current = true
       setFullName(user.full_name ?? "")
+      setEmail(user.email ?? "")
     }
   }, [user])
 
   const employee = myEmployee.data?.employee
   const schedule = myEmployee.data?.schedule
+
+  useEffect(() => {
+    if (employee && !initializedEmployeeRef.current) {
+      initializedEmployeeRef.current = true
+      setPhone(employee.phone ?? "")
+    }
+  }, [employee])
+
+  const emailChanged = email.trim().toLowerCase() !== (user?.email ?? "").trim().toLowerCase()
+  const profileChanged =
+    fullName.trim() !== (user?.full_name ?? "").trim() ||
+    phone.trim() !== (employee?.phone ?? "").trim() ||
+    emailChanged
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -76,10 +95,31 @@ export default function ProfilePage() {
       toastError("Invalid name", "Enter your full name.")
       return
     }
-    updateProfile.mutate(
-      { full_name: fullName.trim() },
+    if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toastError("Invalid email", "Enter a valid email address.")
+      return
+    }
+    if (emailChanged && !currentPassword) {
+      toastError("Password required", "Enter your current password to change your email.")
+      return
+    }
+    updateAccount.mutate(
       {
-        onSuccess: () => success("Profile updated", "Your name was saved."),
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim().toLowerCase(),
+        ...(emailChanged ? { currentPassword } : {}),
+      },
+      {
+        onSuccess: (result) => {
+          setCurrentPassword("")
+          success(
+            result.emailChanged ? "Email updated" : "Profile updated",
+            result.emailChanged
+              ? "Use your new email address the next time you sign in."
+              : "Your profile details were saved."
+          )
+        },
         onError: (err) => toastError("Update failed", err.message),
       }
     )
@@ -98,7 +138,6 @@ export default function ProfilePage() {
 
   const roleStyles = getRoleStyles(user.role)
   const displayName = user.full_name ?? user.email ?? "Employee"
-  const changedName = fullName.trim() !== (user.full_name ?? "").trim()
 
   const details = [
     { label: "Email", value: user.email, icon: Mail },
@@ -232,7 +271,7 @@ export default function ProfilePage() {
               <CardHeader className="pb-3">
                 <SectionHeading
                   title="Edit profile"
-                  description="Change your display name or profile photo. Other details are maintained by HR."
+                  description="Update your name, phone, email or profile photo. Branch, department, role and schedule are maintained by HR."
                   icon={Pencil}
                 />
               </CardHeader>
@@ -243,26 +282,84 @@ export default function ProfilePage() {
                   avatarUrl={user.avatar_url}
                 />
                 <form onSubmit={handleSubmit} className="space-y-4 border-t pt-5">
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full name</Label>
-                    <Input
-                      id="fullName"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                      minLength={2}
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="fullName">Full name</Label>
+                      <Input
+                        id="fullName"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        required
+                        minLength={2}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Phone</Label>
+                      <Input
+                        id="phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+232 …"
+                      />
+                    </div>
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email address</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                    <p className="text-[11.5px] text-muted-foreground">
+                      This is the address you use to sign in. Changing it updates your login and your
+                      employee record.
+                    </p>
+                  </div>
+                  {emailChanged && (
+                    <div className="space-y-2 rounded-xl border border-orange-500/20 bg-orange-500/5 p-3">
+                      <Label htmlFor="currentPassword">Current password</Label>
+                      <div className="relative">
+                        <Input
+                          id="currentPassword"
+                          type={showPassword ? "text" : "password"}
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          placeholder="Required to change your email"
+                          autoComplete="current-password"
+                          className="pr-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      <p className="text-[11.5px] text-muted-foreground">
+                        For your security, confirm your password before moving the account to a new email.
+                      </p>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button type="submit" disabled={updateProfile.isPending || !changedName}>
+                    <Button type="submit" disabled={updateAccount.isPending || !profileChanged}>
                       <Save className="mr-2 h-4 w-4" />
-                      {updateProfile.isPending ? "Saving…" : "Save changes"}
+                      {updateAccount.isPending ? "Saving…" : "Save changes"}
                     </Button>
-                    {changedName && (
+                    {profileChanged && (
                       <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => setFullName(user.full_name ?? "")}
+                        onClick={() => {
+                          setFullName(user.full_name ?? "")
+                          setPhone(employee?.phone ?? "")
+                          setEmail(user.email ?? "")
+                          setCurrentPassword("")
+                        }}
                       >
                         Reset
                       </Button>

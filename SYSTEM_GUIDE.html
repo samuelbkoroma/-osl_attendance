@@ -224,6 +224,7 @@ there is no app to install.</p>
 on a rest day or on a holiday;</li>
 <li>freeze an official <strong>08:45 cutoff snapshot</strong> every working day;</li>
 <li>let staff request leave and ask for attendance corrections;</li>
+<li>let staff update their own name, phone, email and profile photo;</li>
 <li>let branch managers review their own team;</li>
 <li>let HR manage employee records, approve requests, correct records, export
 reports and configure the organisation;</li>
@@ -652,8 +653,15 @@ read</strong>. Notifications are grouped by day (Today, Yesterday, earlier).</p>
 <p>You can edit:</p>
 <ul>
 <li>your <strong>display name</strong>;</li>
+<li>your <strong>phone number</strong>;</li>
+<li>your <strong>work/sign-in email</strong>;</li>
 <li>your <strong>profile photo</strong> (avatar).</li>
 </ul>
+<p>Changing your email also changes the address you use to sign in, and it updates
+your employee record. For security, the system asks for your <strong>current
+password</strong> before moving the account to a new email, and the new address must
+not already belong to another account. After the change, use the new email the
+next time you sign in.</p>
 <p>Other fields — staff number, branch, department, team, schedule and employment
 details — are maintained by HR. Ask HR if one of them is wrong.</p>
 <h3 id="58-digital-badge-and-qr">5.8 Digital badge and QR</h3>
@@ -885,9 +893,13 @@ latitude/longitude manually.</li>
 <li>Choose whether location is required for that branch.</li>
 <li>Activate or deactivate a branch.</li>
 <li>Edit any of the above.</li>
+<li><strong>Delete</strong> a branch that has no employees and no attendance history. Any empty
+departments and teams under it are removed with it. If the branch is in use,
+the system refuses the delete and asks you to deactivate it instead.</li>
 </ul>
 <p>Deactivating a branch stops new check-ins being accepted there without deleting
-its history. Existing employee records and attendance remain intact.</p>
+its history. Existing employee records and attendance remain intact. Deleting is
+permanent and is audited.</p>
 <h4 id="departments">Departments</h4>
 <ul>
 <li>Create departments under a branch.</li>
@@ -1114,8 +1126,15 @@ HR can process the cutoff from the dashboard/admin actions.</p>
 <p><strong>“The total employee count looks wrong.”</strong><br>The HR dashboard uses the live employee directory. Historical reports use the
 snapshot taken on that date. Compare the same date and check for inactive or
 terminated staff.</p>
-<p><strong>“I need a field changed on my profile.”</strong><br>You can edit your display name and photo. Staff number, branch, department,
-team, schedule and employment details are HR-managed.</p>
+<p><strong>“I need a field changed on my profile.”</strong><br>You can change your display name, phone number, email address and photo under
+<strong>My Profile</strong>. A new email requires your current password. Staff number, branch,
+department, team, schedule and employment details are HR-managed.</p>
+<p><strong>“How do I change my sign-in email?”</strong><br>Open <strong>My Profile</strong>, update the email field, enter your current password when
+prompted and save. Use the new email the next time you sign in. If the address is
+already used by another account, the change is rejected.</p>
+<p><strong>“Can I delete a branch?”</strong><br>HR Admins can delete an unused branch from <strong>Settings → Branches</strong>. A branch with
+employees or attendance history cannot be deleted; deactivate it instead so the
+history stays intact.</p>
 <hr>
 <h2 id="13-technical-and-deployment-appendix">13. Technical and deployment appendix</h2>
 <p>This section is for the team that operates the system. It can be omitted when

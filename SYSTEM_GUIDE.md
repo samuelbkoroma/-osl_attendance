@@ -44,6 +44,7 @@ It is used to:
   on a rest day or on a holiday;
 - freeze an official **08:45 cutoff snapshot** every working day;
 - let staff request leave and ask for attendance corrections;
+- let staff update their own name, phone, email and profile photo;
 - let branch managers review their own team;
 - let HR manage employee records, approve requests, correct records, export
   reports and configure the organisation;
@@ -356,7 +357,15 @@ Open **My Profile** (`/profile`) to see:
 You can edit:
 
 - your **display name**;
+- your **phone number**;
+- your **work/sign-in email**;
 - your **profile photo** (avatar).
+
+Changing your email also changes the address you use to sign in, and it updates
+your employee record. For security, the system asks for your **current
+password** before moving the account to a new email, and the new address must
+not already belong to another account. After the change, use the new email the
+next time you sign in.
 
 Other fields — staff number, branch, department, team, schedule and employment
 details — are maintained by HR. Ask HR if one of them is wrong.
@@ -632,9 +641,13 @@ snapshots.
 - Choose whether location is required for that branch.
 - Activate or deactivate a branch.
 - Edit any of the above.
+- **Delete** a branch that has no employees and no attendance history. Any empty
+  departments and teams under it are removed with it. If the branch is in use,
+  the system refuses the delete and asks you to deactivate it instead.
 
 Deactivating a branch stops new check-ins being accepted there without deleting
-its history. Existing employee records and attendance remain intact.
+its history. Existing employee records and attendance remain intact. Deleting is
+permanent and is audited.
 
 #### Departments
 
@@ -873,8 +886,19 @@ snapshot taken on that date. Compare the same date and check for inactive or
 terminated staff.
 
 **“I need a field changed on my profile.”**  
-You can edit your display name and photo. Staff number, branch, department,
-team, schedule and employment details are HR-managed.
+You can change your display name, phone number, email address and photo under
+**My Profile**. A new email requires your current password. Staff number, branch,
+department, team, schedule and employment details are HR-managed.
+
+**“How do I change my sign-in email?”**  
+Open **My Profile**, update the email field, enter your current password when
+prompted and save. Use the new email the next time you sign in. If the address is
+already used by another account, the change is rejected.
+
+**“Can I delete a branch?”**  
+HR Admins can delete an unused branch from **Settings → Branches**. A branch with
+employees or attendance history cannot be deleted; deactivate it instead so the
+history stays intact.
 
 ---
 

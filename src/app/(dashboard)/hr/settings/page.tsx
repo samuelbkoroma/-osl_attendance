@@ -37,6 +37,7 @@ import {
   useBranches,
   useCreateBranch,
   useUpdateBranch,
+  useDeleteBranch,
   useDepartments,
   useCreateDepartment,
   useUpdateDepartment,
@@ -234,6 +235,7 @@ function BranchesTab() {
   const branches = useBranches(false)
   const create = useCreateBranch()
   const update = useUpdateBranch()
+  const remove = useDeleteBranch()
 
   const [editing, setEditing] = useState<Branch | "new" | null>(null)
   const [form, setForm] = useState({ ...EMPTY_BRANCH })
@@ -320,6 +322,18 @@ function BranchesTab() {
     else if (editing) update.mutate({ id: editing.id, patch: payload }, opts)
   }
 
+  const deleteBranch = (branch: Branch) => {
+    const ok = window.confirm(
+      `Delete ${branch.name} (${branch.code})?\n\nThis cannot be undone. Empty departments and teams under it will also be removed. ` +
+        "Branches with employees or attendance history cannot be deleted — deactivate them instead."
+    )
+    if (!ok) return
+    remove.mutate(branch.id, {
+      onSuccess: () => success("Branch deleted", `${branch.name} was removed.`),
+      onError: (err: Error) => toastError("Could not delete branch", err.message),
+    })
+  }
+
   const rows = branches.data ?? []
 
   return (
@@ -369,10 +383,22 @@ function BranchesTab() {
                         </Badge>
                       </td>
                       <td className="py-2.5 text-right">
-                        <Button variant="ghost" size="sm" className="h-8" onClick={() => openEdit(b)}>
-                          <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                          Edit
-                        </Button>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button variant="ghost" size="sm" className="h-8" onClick={() => openEdit(b)}>
+                            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => deleteBranch(b)}
+                            disabled={remove.isPending}
+                          >
+                            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                            Delete
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
