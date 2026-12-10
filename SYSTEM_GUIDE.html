@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orange SL Attendance System — Complete Guide</title>
+<style>
+:root {
+  --orange: #ff7900;
+  --orange-dark: #c85f00;
+  --ink: #1a1d29;
+  --muted: #5b6472;
+  --line: #e3e7ee;
+  --soft: #f7f8fa;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 48px 56px 72px; }
+.cover {
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0 24px;
+}
+.brandbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--orange-dark);
+  text-transform: uppercase;
+  font-size: 12px;
+  margin-bottom: 28px;
+}
+.brand-dot {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--orange);
+  box-shadow: inset 0 0 0 8px rgba(255,255,255,.22);
+}
+.cover h1 {
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+.cover .meta {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 3px solid var(--orange);
+  padding-left: 16px;
+  margin: 0 0 32px;
+}
+.cover > p:first-of-type {
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 3px solid var(--orange);
+  padding-left: 16px;
+  margin: 0 0 28px;
+}
+.cover .meta strong { color: var(--ink); }
+.cover-note {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 540px;
+  margin: 0;
+}
+.page-break { break-after: page; page-break-after: always; }
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; }
+h2 {
+  font-size: 25px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--line);
+}
+h3 { font-size: 19px; margin: 30px 0 10px; }
+h4 { font-size: 16px; margin: 22px 0 8px; }
+p { margin: 0 0 14px; }
+a { color: var(--orange-dark); text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+ul, ol { margin: 0 0 16px; padding-left: 24px; }
+li { margin: 4px 0; }
+strong { color: var(--ink); }
+blockquote {
+  margin: 18px 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--orange);
+  background: #fff7ef;
+  color: #4a3420;
+  border-radius: 0 8px 8px 0;
+}
+blockquote p:last-child { margin-bottom: 0; }
+code {
+  background: #f2f4f7;
+  border: 1px solid #e6e9ef;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+pre {
+  background: #16181f;
+  color: #f4f6fa;
+  border-radius: 10px;
+  padding: 16px;
+  overflow-x: auto;
+}
+pre code { background: transparent; border: 0; color: inherit; padding: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0 22px;
+  font-size: 13.5px;
+}
+thead th {
+  background: var(--ink);
+  color: #fff;
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+tbody td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 12px;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td { background: var(--soft); }
+tbody tr:last-child td { border-bottom: 0; }
+td code, th code { white-space: nowrap; }
+.toc, h2 + ol { }
+h2#contents + ol { columns: 2; column-gap: 36px; }
+h2#contents + ol li { break-inside: avoid; margin-bottom: 8px; }
+.footer {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+@media (max-width: 700px) {
+  .wrap { padding: 28px 20px 48px; }
+  .cover h1 { font-size: 30px; }
+  h2#contents + ol { columns: 1; }
+  table { font-size: 12.5px; }
+}
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+@media print {
+  body { font-size: 9.6pt; line-height: 1.45; }
+  .wrap { max-width: none; padding: 0; }
+  .cover { min-height: auto; padding-top: 20mm; }
+  .page-break { break-after: page; page-break-after: always; }
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  h2 { font-size: 16pt; margin: 22px 0 8px; }
+  h3 { font-size: 12.5pt; margin: 16px 0 6px; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin-bottom: 10px; }
+  table { font-size: 8.8pt; margin: 10px 0 14px; }
+  thead th { padding: 6px 8px; }
+  tbody td { padding: 5px 8px; }
+  table, blockquote { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  a { color: var(--ink); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="cover">
+  <div class="brandbar"><span class="brand-dot"></span><span>Orange Sierra Leone</span></div>
+  <h1>Orange SL Attendance System — Complete Guide</h1>
+<p><strong>System:</strong> Orange Sierra Leone Workforce Attendance Management<br><strong>Live address:</strong> <a href="https://oslemployees.vercel.app">https://oslemployees.vercel.app</a><br><strong>Time zone:</strong> Africa/Freetown (UTC+0)<br><strong>Daily HR cutoff:</strong> 08:45<br><strong>Document version:</strong> December 2026</p>
+<p>This guide explains how the attendance system works for staff, branch managers, HR
+officers and administrators. Share it with anyone who needs to use or support the
+system. Sections 1–4 apply to everyone; later sections are grouped by role.</p>
+</section>
+<div class="page-break"></div>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-what-the-system-does">What the system does</a></li>
+<li><a href="#2-key-concepts-and-terms">Key concepts and terms</a></li>
+<li><a href="#3-roles-and-access">Roles and access</a></li>
+<li><a href="#4-signing-in-and-account-security">Signing in and account security</a></li>
+<li><a href="#5-employee-guide">Employee guide</a></li>
+<li><a href="#6-branch-manager-guide">Branch manager guide</a></li>
+<li><a href="#7-hr-guide">HR guide</a></li>
+<li><a href="#8-daily-operating-routine">Daily operating routine</a></li>
+<li><a href="#9-notifications-and-email">Notifications and email</a></li>
+<li><a href="#10-reports-exports-and-printing">Reports, exports and printing</a></li>
+<li><a href="#11-data-rules-permissions-and-audit">Data rules, permissions and audit</a></li>
+<li><a href="#12-troubleshooting-and-faq">Troubleshooting and FAQ</a></li>
+<li><a href="#13-technical-and-deployment-appendix">Technical and deployment appendix</a></li>
+</ol>
+<hr>
+<h2 id="1-what-the-system-does">1. What the system does</h2>
+<p>The OSL Attendance System is the organisation’s single record of daily staff
+attendance. It is a web application that works on desktop and mobile browsers —
+there is no app to install.</p>
+<p>It is used to:</p>
+<ul>
+<li>record daily clock-in and clock-out times;</li>
+<li>verify that a check-in happened at the correct branch where location is required;</li>
+<li>classify each person as present, late, absent, on leave, on official duty,
+on a rest day or on a holiday;</li>
+<li>freeze an official <strong>08:45 cutoff snapshot</strong> every working day;</li>
+<li>let staff request leave and ask for attendance corrections;</li>
+<li>let branch managers review their own team;</li>
+<li>let HR manage employee records, approve requests, correct records, export
+reports and configure the organisation;</li>
+<li>send in-app notifications and email alerts for clock-ins, missed clock-ins
+and daily HR digests;</li>
+<li>keep an audit trail of important administrative actions.</li>
+</ul>
+<p>The system does <strong>not</strong> replace payroll. It produces the attendance record that
+payroll or HR can use.</p>
+<hr>
+<h2 id="2-key-concepts-and-terms">2. Key concepts and terms</h2>
+<h3 id="role-vs-rank">Role vs rank</h3>
+<p>These are two different things:</p>
+<ul>
+<li><strong>System role</strong> — what a person can do in the application:
+<code>super_admin</code>, <code>hr_admin</code>, <code>hr_officer</code>, <code>branch_manager</code> or <code>employee</code>.</li>
+<li><strong>Corporate rank</strong> — the person’s seniority in the organisation:
+<code>CEO</code>, <code>Director</code>, <code>Senior Manager</code>, <code>Manager</code>, <code>Staff</code>, <code>Temporary Staff</code>,
+<code>Intern</code>.</li>
+</ul>
+<p>A person can be a senior manager by rank but still have the <code>employee</code> system
+role. Rank affects seniority and who may remove whom; the system role controls
+screen access.</p>
+<h3 id="work-schedule-and-grace-period">Work schedule and grace period</h3>
+<p>Every employee is linked to a <strong>work schedule</strong>. A schedule defines:</p>
+<ul>
+<li>the days of the week the person works;</li>
+<li>the start and end time (night shifts may cross midnight);</li>
+<li>a <strong>grace period</strong> in minutes.</li>
+</ul>
+<p>Example: a schedule starting at 08:30 with a 10-minute grace period treats a
+check-in up to 08:40 as <strong>present</strong>. A check-in after 08:40 is <strong>late</strong>.</p>
+<h3 id="the-0845-cutoff">The 08:45 cutoff</h3>
+<p>At <strong>08:45 Africa/Freetown</strong> the system takes a frozen snapshot of who has
+checked in. This snapshot is the official attendance position for the day:</p>
+<ul>
+<li>anyone who checked in on time is <strong>present at cutoff</strong>;</li>
+<li>anyone who checked in late is <strong>late at cutoff</strong>;</li>
+<li>anyone with no check-in by 08:45 is <strong>absent at cutoff</strong>;</li>
+<li>approved leave, official duty, holidays and rest days are recorded with their
+own status.</li>
+</ul>
+<p>Before 08:45 nobody is labelled absent; the cutoff column shows <strong>Not yet</strong>.
+After 08:45 the snapshot does not change just because someone clocks in later.
+The live status can improve, but the cutoff status remains the official record.
+A correction can change the record later if it is approved.</p>
+<h3 id="attendance-statuses">Attendance statuses</h3>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pending</strong></td>
+<td>The day has started but the person has neither checked in nor reached the point of being absent.</td>
+</tr>
+<tr>
+<td><strong>Present</strong></td>
+<td>Checked in within the schedule’s grace period.</td>
+</tr>
+<tr>
+<td><strong>Late</strong></td>
+<td>Checked in after the grace period.</td>
+</tr>
+<tr>
+<td><strong>Absent</strong></td>
+<td>No check-in by the cutoff (or after the grace deadline).</td>
+</tr>
+<tr>
+<td><strong>On Leave</strong></td>
+<td>Approved leave covers the day.</td>
+</tr>
+<tr>
+<td><strong>Official Duty</strong></td>
+<td>Approved official-duty leave covers the day.</td>
+</tr>
+<tr>
+<td><strong>Rest Day</strong></td>
+<td>The person is not scheduled to work that day.</td>
+</tr>
+<tr>
+<td><strong>Holiday</strong></td>
+<td>A public or branch holiday.</td>
+</tr>
+</tbody></table>
+<h3 id="attendance-source">Attendance source</h3>
+<p>Each record shows where it came from:</p>
+<ul>
+<li><strong>Self</strong> — the employee clocked in from their own device;</li>
+<li><strong>Kiosk</strong> — a shared branch terminal or QR badge scan;</li>
+<li><strong>Manager</strong> — a branch manager recorded it;</li>
+<li><strong>HR</strong> — HR recorded or amended it;</li>
+<li><strong>System</strong> — the cutoff job created or updated it automatically.</li>
+</ul>
+<h3 id="geofence">Geofence</h3>
+<p>A branch can have a latitude, longitude and radius in metres. When <strong>Require
+location</strong> is on (for the branch or for the organisation), a self check-in is
+only accepted when the device is inside the branch radius. A small tolerance is
+added for GPS accuracy. If location is optional, a check-in outside the radius
+is still saved but flagged for HR.</p>
+<h3 id="live-status-vs-cutoff-status">Live status vs cutoff status</h3>
+<ul>
+<li><strong>Live status</strong> is the current classification and can change when someone
+clocks in late, a correction is approved, or leave is approved.</li>
+<li><strong>Cutoff status</strong> is the frozen 08:45 view and is the figure used in official
+daily reports.</li>
+</ul>
+<hr>
+<h2 id="3-roles-and-access">3. Roles and access</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Typical user</th>
+<th>Main access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Employee</strong></td>
+<td>All staff</td>
+<td>Personal dashboard, clock in/out, own attendance history, leave requests, corrections, profile, notifications, workplace chat.</td>
+</tr>
+<tr>
+<td><strong>Branch Manager</strong></td>
+<td>Branch or unit manager</td>
+<td>Branch dashboard, team list, own-branch leave approvals, own-branch correction reviews, plus all employee self-service.</td>
+</tr>
+<tr>
+<td><strong>HR Officer</strong></td>
+<td>Branch or regional HR</td>
+<td>HR cutoff dashboard, attendance records, employee directory, leave approvals, corrections, reports, plus self-service. No system settings.</td>
+</tr>
+<tr>
+<td><strong>HR Admin</strong></td>
+<td>HR leadership</td>
+<td>Everything an HR Officer can do, plus system settings, branch/schedule configuration, email outbox, audit log and privileged account actions.</td>
+</tr>
+<tr>
+<td><strong>Super Admin</strong></td>
+<td>System owner</td>
+<td>Full access, including HR Admin capabilities and protection over other administrator accounts.</td>
+</tr>
+</tbody></table>
+<h3 id="who-can-do-what">Who can do what</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Employee</th>
+<th>Branch Manager</th>
+<th>HR Officer</th>
+<th>HR Admin / Super Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock in / out</td>
+<td>Own record</td>
+<td>Own record</td>
+<td>Own record</td>
+<td>Own record</td>
+</tr>
+<tr>
+<td>View own attendance</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Request leave / correction</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cancel own pending request</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>View branch team</td>
+<td>No</td>
+<td>Own branch</td>
+<td>All branches</td>
+<td>All branches</td>
+</tr>
+<tr>
+<td>Approve leave</td>
+<td>No</td>
+<td>Own branch</td>
+<td>All</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Approve corrections</td>
+<td>No</td>
+<td>Own branch</td>
+<td>Review only</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Create / edit employees</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Record / amend attendance</td>
+<td>No</td>
+<td>No</td>
+<td>All</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Reset another user’s password</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Remove / restore employees</td>
+<td>No</td>
+<td>Own branch, peers and juniors only</td>
+<td>Own branch, not directors/CEO</td>
+<td>Any branch</td>
+</tr>
+<tr>
+<td>System settings</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Email outbox / audit log</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Important:</strong> the application and the database both enforce these rules. A
+hidden button is not the security boundary; every privileged action is
+re-checked on the server.</p>
+</blockquote>
+<hr>
+<h2 id="4-signing-in-and-account-security">4. Signing in and account security</h2>
+<h3 id="normal-sign-in">Normal sign-in</h3>
+<ol>
+<li>Open <a href="https://oslemployees.vercel.app">https://oslemployees.vercel.app</a></li>
+<li>Enter your <strong>Staff ID</strong> (for example <code>OSL-00001</code>) <strong>or</strong> your <strong>work email</strong>.</li>
+<li>Enter your password.</li>
+<li>Select <strong>Sign in</strong>.</li>
+</ol>
+<p>The system sends you to the correct home page for your role:</p>
+<ul>
+<li>Employee → <code>/employee</code></li>
+<li>Branch Manager → <code>/manager</code></li>
+<li>HR Officer / HR Admin / Super Admin → <code>/hr</code></li>
+</ul>
+<p>A staff ID lookup is case-insensitive. If the system cannot find an ID, it also
+tries to match the name — but using your exact Staff ID or email is fastest.</p>
+<h3 id="first-login-and-temporary-passwords">First login and temporary passwords</h3>
+<p>When HR creates an account, the system generates a temporary password and queues
+a welcome email. On first sign-in you are required to <strong>change your password</strong>
+before you can continue. The temporary password is shown once to the HR user who
+created the account, so keep it safe until the employee signs in.</p>
+<h3 id="changing-your-password">Changing your password</h3>
+<ol>
+<li>Open <strong>My Profile</strong> from the sidebar.</li>
+<li>Under <strong>Account security</strong>, choose <strong>Change password</strong>.</li>
+<li>Enter your current password, then the new password twice.</li>
+<li>Save.</li>
+</ol>
+<p>The change-password screen requires at least <strong>6 characters</strong>. Use a password
+that only you know.</p>
+<h3 id="forgot-password">Forgot password</h3>
+<ol>
+<li>On the login page, select <strong>Forgot password?</strong></li>
+<li>Enter your work email.</li>
+<li>Open the reset link sent to your email.</li>
+<li>Set a new password (the reset screen requires at least <strong>8 characters</strong>).</li>
+</ol>
+<p>Password reset is self-service. HR does not need to be involved if you can access
+your email. If the email does not arrive, check spam and confirm with HR that
+your work email on the employee record is correct.</p>
+<h3 id="account-status">Account status</h3>
+<ul>
+<li><strong>Active</strong> accounts can sign in.</li>
+<li><strong>Inactive</strong> or <strong>terminated</strong> accounts cannot sign in.</li>
+<li>If an account is deactivated while a session is open, the app signs the user
+out at the next session check; the server also bans the login user.</li>
+<li>Suspending an employee is reversible. Permanent deletion removes the employee
+record and the login account.</li>
+</ul>
+<h3 id="signing-out">Signing out</h3>
+<p>Use the user menu at the bottom of the sidebar (or the profile menu on mobile)
+and select <strong>Sign out</strong>. Always sign out on a shared device.</p>
+<hr>
+<h2 id="5-employee-guide">5. Employee guide</h2>
+<h3 id="51-your-dashboard">5.1 Your dashboard</h3>
+<p>The employee dashboard (<code>/employee</code>) gives you:</p>
+<ul>
+<li>a greeting and today’s date;</li>
+<li>your schedule and branch;</li>
+<li>a large <strong>Check in</strong> / <strong>Check out</strong> action;</li>
+<li>today’s status and any lateness;</li>
+<li>your recent attendance history;</li>
+<li>shortcuts to leave, corrections, notifications and your profile.</li>
+</ul>
+<p>The page updates in real time when your record changes.</p>
+<h3 id="52-checking-in-and-out">5.2 Checking in and out</h3>
+<ol>
+<li>Open the dashboard.</li>
+<li>If your branch requires location, allow location access when the browser asks.</li>
+<li>Stand at your branch (or inside the branch radius) and select <strong>Check in</strong>.</li>
+<li>At the end of the day, select <strong>Check out</strong>.</li>
+</ol>
+<p>Rules:</p>
+<ul>
+<li>You can only check in once per work date.</li>
+<li>You cannot check in on an approved leave day, a public holiday or a rest day.</li>
+<li>If location is required, a missing or out-of-range location is rejected with a
+message showing how far you are from the branch.</li>
+<li>If location is optional, the check-in is saved even outside the radius, but it
+is flagged so HR can see it.</li>
+<li>A check-in after the grace period is recorded as <strong>late</strong>.</li>
+<li>If you forget to check in or out, submit a correction request rather than
+asking a colleague to clock for you.</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> There is no “buddy punching”. Self check-in is tied to your own
+signed-in account, and the source is recorded as <strong>Self</strong>.</p>
+</blockquote>
+<h3 id="53-my-attendance">5.3 My Attendance</h3>
+<p>Open <strong>My Attendance</strong> (<code>/employee/attendance</code>) to see:</p>
+<ul>
+<li>a date-range summary of present, late and absent days;</li>
+<li>your attendance history with live status and cutoff status;</li>
+<li>the source of each record and any location flag;</li>
+<li>your correction requests and their decisions;</li>
+<li><strong>Export CSV</strong> and <strong>Export Excel</strong> buttons for your own records;</li>
+<li>a <strong>Request correction</strong> action.</li>
+</ul>
+<h3 id="54-requesting-a-correction">5.4 Requesting a correction</h3>
+<p>Use a correction when your recorded time is wrong — for example, you forgot to
+clock in, or the system recorded the wrong time.</p>
+<ol>
+<li>Open <strong>My Attendance</strong>.</li>
+<li>Choose <strong>Request correction</strong>.</li>
+<li>Select the date.</li>
+<li>Enter the correct check-in and/or check-out time.</li>
+<li>Explain the reason.</li>
+<li>Submit.</li>
+</ol>
+<p>Your branch manager or HR reviews it. You receive an in-app notification when it
+is approved or rejected. You can cancel a correction while it is still pending.
+Approved corrections update the attendance record and the cutoff classification
+where applicable.</p>
+<h3 id="55-leave-requests">5.5 Leave requests</h3>
+<p>Open <strong>Leave Requests</strong> (<code>/employee/leave</code>) to:</p>
+<ul>
+<li>see your leave balance/summary and previous requests;</li>
+<li>submit a new request;</li>
+<li>cancel a pending request;</li>
+<li>track approval status.</li>
+</ul>
+<p>To submit leave:</p>
+<ol>
+<li>Select <strong>New request</strong>.</li>
+<li>Choose the leave type (annual, sick, unpaid, compassionate, maternity,
+paternity, study, official duty or other).</li>
+<li>Choose the start and end dates.</li>
+<li>Add a reason or supporting note.</li>
+<li>Submit.</li>
+</ol>
+<p>Leave types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Effect when approved</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Annual, sick, unpaid, compassionate, maternity, paternity, study, other</td>
+<td>Days are marked <strong>On Leave</strong>.</td>
+</tr>
+<tr>
+<td>Official duty</td>
+<td>Days are marked <strong>Official Duty</strong>.</td>
+</tr>
+</tbody></table>
+<p>Approved leave automatically creates the matching attendance rows for the
+working days in the range. If a check-in was already recorded before the leave
+was approved, the real check-in is kept and takes priority. Leave requests cannot
+overlap an existing pending or approved request.</p>
+<h3 id="56-notifications">5.6 Notifications</h3>
+<p>Open <strong>Notifications</strong> (<code>/notifications</code>) to see:</p>
+<ul>
+<li>leave decisions;</li>
+<li>correction decisions;</li>
+<li>missed clock-in reminders;</li>
+<li>attendance alerts;</li>
+<li>announcements from leadership.</li>
+</ul>
+<p>Unread items are highlighted. You can mark one item as read or <strong>Mark all as
+read</strong>. Notifications are grouped by day (Today, Yesterday, earlier).</p>
+<h3 id="57-my-profile">5.7 My Profile</h3>
+<p>Open <strong>My Profile</strong> (<code>/profile</code>) to see:</p>
+<ul>
+<li>your name, role, rank, employment status and staff number;</li>
+<li>your work email, phone, branch, department, team and hire date;</li>
+<li>your work schedule;</li>
+<li>your digital QR badge;</li>
+<li>account security and password change.</li>
+</ul>
+<p>You can edit:</p>
+<ul>
+<li>your <strong>display name</strong>;</li>
+<li>your <strong>profile photo</strong> (avatar).</li>
+</ul>
+<p>Other fields — staff number, branch, department, team, schedule and employment
+details — are maintained by HR. Ask HR if one of them is wrong.</p>
+<h3 id="58-digital-badge-and-qr">5.8 Digital badge and QR</h3>
+<p>The profile page can show a <strong>Digital Badge</strong> with your QR code. A branch kiosk
+can scan it to record your attendance. Treat it like your staff ID: do not share
+a screenshot of the QR code with someone else.</p>
+<h3 id="59-workplace-chat">5.9 Workplace chat</h3>
+<p>Open <strong>Workplace Chat</strong> (<code>/chat</code>) to read announcements and team messages.
+Messages show the author’s name, role and avatar. Leadership roles can post
+official announcements and restrict visibility (all staff, managers, HR only or
+directors). You can delete your own messages; announcements notify the relevant
+audience in-app.</p>
+<h3 id="510-kiosk-check-in">5.10 Kiosk check-in</h3>
+<p>If your branch has a shared terminal, you can check in without using your own
+phone:</p>
+<ol>
+<li>The terminal is opened at <code>/kiosk</code>.</li>
+<li>Select the branch (the choice is remembered on that terminal).</li>
+<li>Scan your QR badge or type your Staff ID.</li>
+<li>Choose <strong>Check in</strong> or <strong>Check out</strong>.</li>
+</ol>
+<p>Kiosk records are saved with the source <strong>Kiosk</strong> and the same lateness and
+cutoff rules apply. The kiosk does not require you to sign in, so never leave
+your badge unattended.</p>
+<hr>
+<h2 id="6-branch-manager-guide">6. Branch manager guide</h2>
+<p>Branch managers see their own branch plus their own personal attendance.</p>
+<h3 id="61-branch-dashboard">6.1 Branch dashboard</h3>
+<p>Open <strong>Branch Dashboard</strong> (<code>/manager</code>) to see:</p>
+<ul>
+<li>today’s branch summary: staff, present, late, absent at cutoff;</li>
+<li>a seven-day present-rate chart;</li>
+<li>today’s team list with search and status filters;</li>
+<li>quick links to leave and corrections.</li>
+</ul>
+<p>The dashboard is scoped to the branch(es) the manager is responsible for.</p>
+<h3 id="62-my-team">6.2 My Team</h3>
+<p>Open <strong>My Team</strong> (<code>/manager/team</code>) to see everyone in your branch with:</p>
+<ul>
+<li>name, staff number, job title, rank and employment status;</li>
+<li>today’s status and cutoff status;</li>
+<li>contact details;</li>
+<li>access to the person’s attendance history.</li>
+</ul>
+<p>A manager can review records but cannot create employee accounts, change roles or
+change system settings.</p>
+<h3 id="63-reviewing-leave">6.3 Reviewing leave</h3>
+<p>Open <strong>Leave Requests</strong> (<code>/manager/leave</code>):</p>
+<ol>
+<li>Filter to <strong>Pending</strong>.</li>
+<li>Open a request to see the employee, leave type, dates, working days and
+reason.</li>
+<li>Select <strong>Approve</strong> or <strong>Reject</strong>.</li>
+<li>Add an optional note.</li>
+<li>Confirm.</li>
+</ol>
+<p>The employee is notified immediately. Approved leave creates attendance rows for
+the working days in the range.</p>
+<h3 id="64-reviewing-corrections">6.4 Reviewing corrections</h3>
+<p>Open <strong>Corrections</strong> (<code>/manager/corrections</code>):</p>
+<ol>
+<li>Filter to <strong>Pending</strong>.</li>
+<li>Compare the recorded times with the proposed times and the employee’s reason.</li>
+<li>Approve or reject, with an optional note.</li>
+</ol>
+<p>Approval recalculates the record (present/late/absent and cutoff status) and
+notifies the employee.</p>
+<h3 id="65-handling-a-missing-or-wrong-record">6.5 Handling a missing or wrong record</h3>
+<p>Branch managers approve correction requests but do not edit attendance times
+directly. If a team member forgot to clock in or out:</p>
+<ol>
+<li>Ask them to submit a correction request from <strong>My Attendance</strong>.</li>
+<li>Review and approve it under <strong>Corrections</strong>.</li>
+<li>If they cannot submit it themselves, ask HR to record or amend the attendance
+for that day.</li>
+</ol>
+<p>Every approved correction is audited and recalculates the record using the same
+rules as a normal check-in.</p>
+<hr>
+<h2 id="7-hr-guide">7. HR guide</h2>
+<p>HR users land on the <strong>Cutoff Dashboard</strong> (<code>/hr</code>). HR Officers handle the daily
+attendance operation, view the employee directory and approve leave. HR Admins
+and Super Admins add employee account management, correction approval and system
+settings.</p>
+<h3 id="71-cutoff-dashboard">7.1 Cutoff dashboard</h3>
+<p>The dashboard shows the official 08:45 snapshot for a selected date:</p>
+<ul>
+<li>total employees, present, late, absent, on leave and other statuses;</li>
+<li>a seven-day on-time trend;</li>
+<li>breakdown by branch;</li>
+<li>the largest branches by scheduled staff;</li>
+<li>report details and a link to <strong>Admin actions</strong>;</li>
+<li>an explanation of how the cutoff works.</li>
+</ul>
+<p>Use the date control to review previous days. If a report is missing, HR can
+process or regenerate the cutoff for that date (see 7.2).</p>
+<h3 id="72-attendance-records">7.2 Attendance records</h3>
+<p>Open <strong>Attendance</strong> (<code>/hr/attendance</code>) to search and manage all records.</p>
+<p><strong>Filters:</strong> date range, branch, status, source, within/outside branch radius,
+“absent at cutoff only”, and employee name or staff number.</p>
+<p><strong>Summary cards:</strong> records in view, present, late and absent at cutoff.</p>
+<p><strong>What you can do:</strong></p>
+<ul>
+<li>inspect each record’s check-in, check-out, live status, cutoff status, source,
+lateness, location and notes;</li>
+<li>open the GPS location on a map where coordinates were captured;</li>
+<li><strong>Record attendance</strong> for an employee who has no record;</li>
+<li><strong>Amend</strong> an existing record (times, status, note);</li>
+<li><strong>Export CSV</strong> or <strong>Export Excel</strong> of the filtered records;</li>
+<li><strong>Print</strong> a formatted report.</li>
+</ul>
+<p>Manual edits are marked with the source <strong>HR</strong>, the person who made the change,
+and the reason. They are recorded in the audit log.</p>
+<p><strong>Processing a cutoff:</strong> HR can run the cutoff for a date when needed. The process
+is idempotent — running it twice does not duplicate records. It will not classify
+anyone as absent before 08:45 unless HR explicitly forces it.</p>
+<h3 id="73-employees">7.3 Employees</h3>
+<p>Open <strong>Employees</strong> (<code>/hr/employees</code>) to view the workforce directory. HR Admins
+and Super Admins can also create, import, edit and reset accounts; HR Officers
+see the directory and can use the removal/restore actions their permissions
+allow.</p>
+<p><strong>The directory shows:</strong></p>
+<ul>
+<li>each employee’s name, staff number, job title, branch, department, rank, role
+and employment status;</li>
+<li>today’s attendance status;</li>
+<li>filters for search, branch, status, rank and role;</li>
+<li>summary cards for in view, active, on leave and inactive/terminated.</li>
+</ul>
+<p><strong>Creating an employee:</strong></p>
+<ol>
+<li>Select <strong>Add employee</strong>.</li>
+<li>Enter full name, work email, phone, branch, department, team, job title,
+schedule, hire date, rank and system role.</li>
+<li>Save.</li>
+</ol>
+<p>The system:</p>
+<ul>
+<li>creates the login account with a generated temporary password;</li>
+<li>creates the employee and profile records;</li>
+<li>requires a password change at first login;</li>
+<li>queues a welcome email with the staff ID/email and temporary password.</li>
+</ul>
+<p>The temporary password is displayed to the HR user who created the account.
+Share it securely. If the welcome email cannot be sent, the password is still
+shown on screen.</p>
+<p><strong>Importing employees:</strong></p>
+<p>Select <strong>Import</strong> and upload the prepared spreadsheet. The importer validates
+the rows and reports successes and failures. Imported employees follow the same
+account-creation rules.</p>
+<p><strong>Employee detail:</strong> open a row to edit:</p>
+<ul>
+<li>personal details (name, email, phone);</li>
+<li>placement (branch, department, team, job title, schedule, manager);</li>
+<li>access (rank and system role);</li>
+<li>employment (status, category, hire date);</li>
+<li>sign-in account actions.</li>
+</ul>
+<p><strong>Account actions:</strong></p>
+<ul>
+<li><strong>Reset password</strong> — generates a new temporary password and requires a change
+at next login.</li>
+<li><strong>Change role</strong> — only permitted roles are accepted.</li>
+<li><strong>Activate / deactivate profile</strong> — controls sign-in.</li>
+<li><strong>Terminate</strong> — sets the employee to terminated, disables sign-in and closes
+pending requests. History is kept.</li>
+<li><strong>Restore</strong> — reverses a temporary suspension or termination where allowed.</li>
+</ul>
+<p><strong>Removing an employee:</strong></p>
+<ul>
+<li><strong>Temporary removal (suspend):</strong> sets the employee to inactive/terminated,
+disables sign-in, keeps all history and can be reversed.</li>
+<li><strong>Permanent removal (delete):</strong> deletes the employee record and the login
+account. Use this only for genuine mistakes or legal erasure.</li>
+</ul>
+<p>Removal permissions:</p>
+<ul>
+<li>Super Admin and HR Admin can remove people in any branch, subject to the
+protected-account rules below.</li>
+<li>CEO and Director rank can remove across the organisation; a Director cannot
+remove the CEO.</li>
+<li>HR Officer can remove people in their own branch, but not Directors or the CEO.</li>
+<li>Branch Manager can remove peers and juniors in their own branch, but not more
+senior staff.</li>
+<li>Nobody can remove their own account.</li>
+<li>Only a Super Admin can remove another Super Admin; only an HR Admin or Super
+Admin can remove an HR Admin.</li>
+</ul>
+<h3 id="74-leave-requests">7.4 Leave requests</h3>
+<p>Open <strong>Leave Requests</strong> (<code>/hr/leave</code>) to review all leave across branches.</p>
+<ul>
+<li>Filter by status and branch.</li>
+<li>Review the employee, type, dates, working days and reason.</li>
+<li>Approve or reject with an optional note.</li>
+<li>The employee is notified and approved leave is written into attendance.</li>
+</ul>
+<p>HR Officers can approve leave anywhere. Branch Managers can approve only within
+their branch scope.</p>
+<h3 id="75-corrections">7.5 Corrections</h3>
+<p>Open <strong>Corrections</strong> (<code>/hr/corrections</code>) to review correction requests.</p>
+<ul>
+<li>Filter by status.</li>
+<li>Compare recorded and proposed times.</li>
+<li>Approve or reject with an optional note.</li>
+<li>Approval recalculates and writes the attendance record; rejection leaves it
+unchanged.</li>
+</ul>
+<p>HR Admins and branch managers (for their own branch) can approve corrections.
+Approved corrections are audited.</p>
+<h3 id="76-settings-hr-admin-super-admin-only">7.6 Settings (HR Admin / Super Admin only)</h3>
+<p>Open <strong>Settings</strong> (<code>/hr/settings</code>). It is a restricted area; non-admins are
+redirected. The tabs are:</p>
+<h4 id="organisation">Organisation</h4>
+<ul>
+<li>Organisation name</li>
+<li>HR cutoff time (default 08:45)</li>
+<li>Standard start and end time</li>
+<li>Default grace period (minutes)</li>
+<li>Whether location is required organisation-wide</li>
+</ul>
+<p>Changing the cutoff affects future cutoff runs; it does not rewrite historical
+snapshots.</p>
+<h4 id="branches">Branches</h4>
+<ul>
+<li>Add a branch with name, code, region, address and phone.</li>
+<li>Capture the branch’s GPS coordinates with <strong>Use my current location</strong> or enter
+latitude/longitude manually.</li>
+<li>Set the radius in metres.</li>
+<li>Choose whether location is required for that branch.</li>
+<li>Activate or deactivate a branch.</li>
+<li>Edit any of the above.</li>
+</ul>
+<p>Deactivating a branch stops new check-ins being accepted there without deleting
+its history. Existing employee records and attendance remain intact.</p>
+<h4 id="departments">Departments</h4>
+<ul>
+<li>Create departments under a branch.</li>
+<li>Edit names/codes and active status.</li>
+</ul>
+<h4 id="teams">Teams</h4>
+<ul>
+<li>Create teams under a department.</li>
+<li>Assign a team lead where needed.</li>
+</ul>
+<h4 id="schedules">Schedules</h4>
+<ul>
+<li>Create work schedules with a code, start/end time, grace period and working
+days.</li>
+<li>Mark one schedule as the default.</li>
+<li>Deactivate a schedule instead of deleting it when it is still in use.</li>
+</ul>
+<h4 id="holidays">Holidays</h4>
+<ul>
+<li>Add public or branch-specific holidays by date.</li>
+<li>Holidays suppress absence and mark the day as <strong>Holiday</strong>.</li>
+<li>A branch-specific holiday applies only to that branch.</li>
+</ul>
+<h4 id="alerts-email-outbox">Alerts (email outbox)</h4>
+<ul>
+<li>View every queued email: recipient, subject, category, status, attempts and
+last error.</li>
+<li>Filter by status (queued, sent, failed, skipped) and search.</li>
+<li><strong>Retry</strong> a failed email or <strong>Retry failed</strong> in bulk.</li>
+<li><strong>Export CSV</strong> of the outbox.</li>
+</ul>
+<p>If no email provider is configured, messages remain in the outbox with status
+<strong>skipped</strong> and are not lost.</p>
+<h4 id="audit">Audit</h4>
+<ul>
+<li>View recent administrative activity with actor, action, entity, details and
+time.</li>
+<li>Filter and search to trace changes such as employee edits, leave decisions,
+correction approvals and settings changes.</li>
+</ul>
+<h3 id="77-hr-daily-checklist">7.7 HR daily checklist</h3>
+<p>A practical HR routine:</p>
+<p><strong>Before 08:45</strong></p>
+<ul>
+<li>Check that today is a working day and that any holiday is recorded.</li>
+<li>Confirm schedules and branch geofences are correct for new staff.</li>
+<li>Clear pending leave/correction requests where possible.</li>
+</ul>
+<p><strong>At/after 08:45</strong></p>
+<ul>
+<li>Open the <strong>Cutoff Dashboard</strong> and confirm the report exists.</li>
+<li>Review absentees and late arrivals.</li>
+<li>Check the <strong>Alerts</strong> tab for failed emails and retry.</li>
+<li>Follow up with branch managers on unexplained absences.</li>
+</ul>
+<p><strong>End of day</strong></p>
+<ul>
+<li>Review corrections submitted during the day.</li>
+<li>Confirm employees who forgot to check out have submitted corrections.</li>
+<li>Export or print any report needed for management.</li>
+</ul>
+<hr>
+<h2 id="8-daily-operating-routine">8. Daily operating routine</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Who</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Before shift</td>
+<td>Employee</td>
+<td>Arrive at branch, enable location if required, check in.</td>
+</tr>
+<tr>
+<td>Start of day</td>
+<td>Branch Manager</td>
+<td>Open branch dashboard, watch for missing check-ins.</td>
+</tr>
+<tr>
+<td>08:45</td>
+<td>System</td>
+<td>Cutoff snapshot runs automatically; alerts are queued.</td>
+</tr>
+<tr>
+<td>After 08:45</td>
+<td>HR</td>
+<td>Review cutoff dashboard, absentees and email outbox.</td>
+</tr>
+<tr>
+<td>During day</td>
+<td>Employee</td>
+<td>Check out at end of shift.</td>
+</tr>
+<tr>
+<td>During day</td>
+<td>Manager / HR</td>
+<td>Review leave and corrections.</td>
+</tr>
+<tr>
+<td>End of day</td>
+<td>HR</td>
+<td>Resolve anomalies, export reports, confirm records.</td>
+</tr>
+</tbody></table>
+<p>The automated cutoff is scheduled for <strong>08:45 Africa/Freetown</strong> every day. On
+non-working days it still runs but records rest days/holidays correctly.</p>
+<hr>
+<h2 id="9-notifications-and-email">9. Notifications and email</h2>
+<h3 id="in-app-notifications">In-app notifications</h3>
+<p>Notifications appear in the bell icon and on <code>/notifications</code>. They are created
+for:</p>
+<ul>
+<li>clock-in and clock-out events to HR and the line manager;</li>
+<li>missed clock-in at cutoff to the employee, HR and the management chain;</li>
+<li>daily digest to HR directors;</li>
+<li>leave and correction decisions;</li>
+<li>announcements posted in workplace chat.</li>
+</ul>
+<h3 id="email">Email</h3>
+<p>The system can send email through SMTP or Resend. Emails include:</p>
+<ul>
+<li>welcome messages with temporary passwords;</li>
+<li>immediate clock-in/out alerts (with location where captured);</li>
+<li>missed-clock-in notices;</li>
+<li>daily attendance digests;</li>
+<li>leave and correction outcomes where configured.</li>
+</ul>
+<p>Every message is first written to the <strong>email outbox</strong>, then delivered. This
+means a temporary email outage does not lose an alert; it can be retried from
+<strong>Settings → Alerts</strong>. If no provider is configured, messages stay in the outbox
+as <strong>skipped</strong>.</p>
+<h3 id="who-receives-what">Who receives what</h3>
+<ul>
+<li><strong>Immediate clock-in/out:</strong> active HR users and the employee’s line manager.</li>
+<li><strong>Missed clock-in at cutoff:</strong> the employee themselves, HR, and the management
+chain up to a Director/CEO.</li>
+<li><strong>Daily digest:</strong> HR directors.</li>
+<li><strong>Leave/correction decisions:</strong> the employee who made the request.</li>
+</ul>
+<hr>
+<h2 id="10-reports-exports-and-printing">10. Reports, exports and printing</h2>
+<p>Available exports:</p>
+<ul>
+<li><strong>Attendance records</strong> (HR): CSV or Excel of the filtered date range.</li>
+<li><strong>Employee directory</strong> (HR): CSV.</li>
+<li><strong>Email outbox</strong> (HR Admin): CSV.</li>
+<li><strong>Personal attendance</strong> (Employee): CSV or Excel of your own records.</li>
+<li><strong>Printed reports:</strong> formatted A4 landscape reports from the attendance
+screens, including title, date range and record count.</li>
+</ul>
+<p>Exports respect the filters currently applied. Check the date range and branch
+filter before sending a report to management.</p>
+<hr>
+<h2 id="11-data-rules-permissions-and-audit">11. Data rules, permissions and audit</h2>
+<h3 id="where-the-rules-live">Where the rules live</h3>
+<p>The important rules are enforced in the database, not only in the browser:</p>
+<ul>
+<li>attendance classification and cutoff processing;</li>
+<li>leave and correction approval;</li>
+<li>branch scoping for managers;</li>
+<li>row-level security for profiles, employees, attendance, leave and settings;</li>
+<li>audit logging.</li>
+</ul>
+<p>The application server also re-checks the caller for privileged API actions such
+as employee creation, password reset, role changes and removal.</p>
+<h3 id="audit-trail">Audit trail</h3>
+<p>The audit log records administrative actions with:</p>
+<ul>
+<li>who did it;</li>
+<li>what action was taken;</li>
+<li>which record was affected;</li>
+<li>relevant details;</li>
+<li>when it happened.</li>
+</ul>
+<p>HR Admins can review it under <strong>Settings → Audit</strong>. Use it to investigate
+disputes and confirm who changed a record.</p>
+<h3 id="data-retention-and-removal">Data retention and removal</h3>
+<ul>
+<li><strong>Suspension / termination</strong> keeps history and is reversible.</li>
+<li><strong>Permanent deletion</strong> removes the employee and login account. Attendance
+history linked to that employee is removed with the record, so export anything
+you need first.</li>
+<li>Historical daily reports are snapshots. Deleting an employee does not rewrite
+past snapshots automatically; regenerate a report only when you intend to
+change the official record.</li>
+</ul>
+<h3 id="privacy">Privacy</h3>
+<ul>
+<li>Staff see only their own attendance, leave and corrections.</li>
+<li>Managers see their branch.</li>
+<li>HR sees the organisation.</li>
+<li>Location is captured only for attendance verification and alerts.</li>
+<li>Do not share temporary passwords, QR badges or exported staff data outside the
+approved audience.</li>
+</ul>
+<hr>
+<h2 id="12-troubleshooting-and-faq">12. Troubleshooting and FAQ</h2>
+<p><strong>“I forgot my password.”</strong><br>Use <strong>Forgot password?</strong> on the login page. If the email does not arrive, ask HR
+to confirm your work email or reset the password.</p>
+<p><strong>“I cannot sign in.”</strong><br>Check that you are using your work email or exact Staff ID. If HR has suspended
+or terminated the account, sign-in is blocked. Ask HR to confirm your account
+status.</p>
+<p><strong>“The system says I am not linked to an active employee record.”</strong><br>Your login exists but your employee record is inactive or missing. Contact HR.</p>
+<p><strong>“Location verification is required.”</strong><br>Allow location access in the browser, stand within the branch radius and try
+again. If your branch has no coordinates configured, HR must add them. If you are
+genuinely on site but GPS is inaccurate, move near a window or open area and
+retry.</p>
+<p><strong>“I checked in but it shows late.”</strong><br>Lateness is calculated from your schedule’s start time plus its grace period.
+Check your schedule with HR. If the recorded time is wrong, submit a correction.</p>
+<p><strong>“I forgot to check in/out.”</strong><br>Submit a correction request from <strong>My Attendance</strong>. Do not ask someone else to
+clock for you.</p>
+<p><strong>“My leave was approved but I still appear absent.”</strong><br>Approved leave writes attendance for scheduled working days. If the dates or
+schedule are wrong, ask HR to check the request and your schedule. A correction
+may be needed.</p>
+<p><strong>“The cutoff shows absent but I checked in later.”</strong><br>The 08:45 snapshot is frozen. Your live status may show present/late, but the
+official cutoff status stays absent unless a correction is approved.</p>
+<p><strong>“An email was not received.”</strong><br>Ask HR to check <strong>Settings → Alerts</strong> for a failed or skipped message. Also check
+spam and confirm the address on your employee record.</p>
+<p><strong>“The dashboard says there is no report for today.”</strong><br>The cutoff may not have run yet, or the date may be in the future. After 08:45,
+HR can process the cutoff from the dashboard/admin actions.</p>
+<p><strong>“The total employee count looks wrong.”</strong><br>The HR dashboard uses the live employee directory. Historical reports use the
+snapshot taken on that date. Compare the same date and check for inactive or
+terminated staff.</p>
+<p><strong>“I need a field changed on my profile.”</strong><br>You can edit your display name and photo. Staff number, branch, department,
+team, schedule and employment details are HR-managed.</p>
+<hr>
+<h2 id="13-technical-and-deployment-appendix">13. Technical and deployment appendix</h2>
+<p>This section is for the team that operates the system. It can be omitted when
+sharing with general staff.</p>
+<h3 id="stack">Stack</h3>
+<ul>
+<li><strong>Frontend/app:</strong> Next.js (App Router) + React + Tailwind + Radix UI</li>
+<li><strong>Database, auth, realtime:</strong> Supabase (PostgreSQL)</li>
+<li><strong>Email:</strong> SMTP via Nodemailer, or Resend HTTP API</li>
+<li><strong>Hosting:</strong> Vercel</li>
+<li><strong>Tests:</strong> Vitest unit tests plus a throwaway-Postgres migration/DB test harness</li>
+</ul>
+<h3 id="environments">Environments</h3>
+<p>Required environment variables (server-side secrets must never be exposed to the
+browser):</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NEXT_PUBLIC_SUPABASE_URL</code></td>
+<td>Supabase project URL</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td>
+<td>Supabase anon key (browser-safe)</td>
+</tr>
+<tr>
+<td><code>SUPABASE_SERVICE_ROLE_KEY</code></td>
+<td>Server-only key for privileged admin actions</td>
+</tr>
+<tr>
+<td><code>CRON_SECRET</code></td>
+<td>Bearer secret for the cutoff cron endpoint</td>
+</tr>
+<tr>
+<td><code>EMAIL_FROM</code></td>
+<td>Sender address (must be verified by the provider)</td>
+</tr>
+<tr>
+<td><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code></td>
+<td>SMTP transport</td>
+</tr>
+<tr>
+<td><code>RESEND_API_KEY</code></td>
+<td>Resend transport</td>
+</tr>
+</tbody></table>
+<p>When neither SMTP nor Resend is configured, the system still queues email in the
+outbox but does not deliver it.</p>
+<h3 id="automated-cutoff-endpoint">Automated cutoff endpoint</h3>
+<p><code>GET /api/cron/cutoff-report</code> with header <code>Authorization: Bearer $CRON_SECRET</code>.</p>
+<p>It:</p>
+<ol>
+<li>runs the 08:45 cutoff snapshot;</li>
+<li>queues missed-clock-in alerts for HR and the management chain;</li>
+<li>notifies absent employees themselves;</li>
+<li>queues the daily digest;</li>
+<li>drains queued email.</li>
+</ol>
+<p>It is scheduled at <code>45 8 * * *</code> in <code>vercel.json</code> (08:45 daily). It can also be
+scheduled with <code>pg_cron</code> or an external scheduler. The endpoint is protected by
+<code>CRON_SECRET</code>; requests without it receive <code>401</code>.</p>
+<h3 id="database-migrations">Database migrations</h3>
+<p>Migrations live in <code>supabase/migrations/</code> and are applied in numeric order.
+Never edit an applied migration; add a new one. The workforce schema starts at
+<code>020</code>; later migrations add alerts, digests, manager reviews, kiosk support,
+bulk import, avatars, chat and offboarding. See <code>README.md</code> for the full list.</p>
+<p>Key database functions:</p>
+<ul>
+<li><code>compute_attendance_status</code> — classifies a day;</li>
+<li><code>employee_check_in</code> / <code>employee_check_out</code> — self-service writes;</li>
+<li><code>kiosk_record_attendance</code> — shared terminal writes;</li>
+<li><code>process_daily_cutoff</code> / <code>regenerate_daily_report</code> — cutoff snapshots;</li>
+<li><code>review_leave_request</code> / <code>review_correction_request</code> — approvals;</li>
+<li><code>hr_record_attendance</code> — manual HR entries;</li>
+<li><code>queue_missed_clockin_alerts</code>, <code>queue_daily_digest</code> — alerts;</li>
+<li><code>handle_employee_offboarding</code> — termination side effects.</li>
+</ul>
+<h3 id="supabase-auth-configuration">Supabase auth configuration</h3>
+<p>In <strong>Authentication → URL Configuration</strong>, add:</p>
+<ul>
+<li>the production URL;</li>
+<li><code>&lt;production-url&gt;/auth/callback</code>;</li>
+<li>the preview/development URLs used by the team.</li>
+</ul>
+<p>Without these, password-reset links cannot complete.</p>
+<h3 id="deployment-checks">Deployment checks</h3>
+<p>Before promoting a build:</p>
+<ol>
+<li><code>npx tsc --noEmit</code></li>
+<li><code>npm test</code></li>
+<li><code>npm run build</code></li>
+<li>Confirm environment variables are set in Vercel.</li>
+<li>Confirm the cron secret matches.</li>
+<li>After deploy, verify <code>/</code> redirects to <code>/login</code>, <code>/login</code> returns 200, and a
+test account can sign in and load its dashboard.</li>
+<li>Run a cutoff for a test date or verify the next scheduled run in the logs.</li>
+</ol>
+<h3 id="backups-and-recovery">Backups and recovery</h3>
+<ul>
+<li>Supabase provides database backups; confirm the retention policy for the plan.</li>
+<li>Export critical attendance periods before permanent employee deletion.</li>
+<li>Email delivery failures are recoverable from the outbox; in-app notifications
+remain in the database.</li>
+</ul>
+<h3 id="known-operational-notes">Known operational notes</h3>
+<ul>
+<li>The app runs on <code>Africa/Freetown</code> (UTC+0); wall-clock schedule times are treated
+as UTC instants so calculations are deterministic across browsers.</li>
+<li>Service-role API routes bypass row-level security, so every route must perform
+its own authorization check.</li>
+<li>Deleting or deactivating a branch does not delete its historical attendance.</li>
+<li>The 08:45 snapshot is immutable except through an approved correction or an
+intentional report regeneration.</li>
+</ul>
+<hr>
+<h2 id="quick-reference">Quick reference</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock in/out</td>
+<td><code>/employee</code></td>
+</tr>
+<tr>
+<td>My attendance / corrections</td>
+<td><code>/employee/attendance</code></td>
+</tr>
+<tr>
+<td>Leave</td>
+<td><code>/employee/leave</code></td>
+</tr>
+<tr>
+<td>Profile / password</td>
+<td><code>/profile</code></td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td><code>/notifications</code></td>
+</tr>
+<tr>
+<td>Chat</td>
+<td><code>/chat</code></td>
+</tr>
+<tr>
+<td>Manager dashboard</td>
+<td><code>/manager</code></td>
+</tr>
+<tr>
+<td>Manager team</td>
+<td><code>/manager/team</code></td>
+</tr>
+<tr>
+<td>Manager leave / corrections</td>
+<td><code>/manager/leave</code>, <code>/manager/corrections</code></td>
+</tr>
+<tr>
+<td>HR cutoff dashboard</td>
+<td><code>/hr</code></td>
+</tr>
+<tr>
+<td>HR attendance</td>
+<td><code>/hr/attendance</code></td>
+</tr>
+<tr>
+<td>HR employees</td>
+<td><code>/hr/employees</code></td>
+</tr>
+<tr>
+<td>HR leave / corrections</td>
+<td><code>/hr/leave</code>, <code>/hr/corrections</code></td>
+</tr>
+<tr>
+<td>Settings (admin)</td>
+<td><code>/hr/settings</code></td>
+</tr>
+<tr>
+<td>Kiosk</td>
+<td><code>/kiosk</code></td>
+</tr>
+</tbody></table>
+<hr>
+<p><em>Prepared for Orange Sierra Leone. For access changes, contact your HR
+administrator. For technical support, contact the system owner.</em></p>
+
+<div class="footer">
+  <span>Orange Sierra Leone — Workforce Attendance</span>
+  <span>System guide · December 2026</span>
+</div>
+</div>
+</body>
+</html>
