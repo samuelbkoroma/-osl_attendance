@@ -86,7 +86,14 @@ export async function POST(request: Request) {
     }
 
     // ---- Email -----------------------------------------------------------
-    const currentEmail = (profile as { email: string | null }).email?.trim().toLowerCase() ?? ""
+    // Prefer the auth email: the profile copy can lag behind if it was edited
+    // directly in the database. The auth address is always authoritative for
+    // password verification and for deciding whether the email really changed.
+    const currentEmail = (
+      user.email ??
+      (profile as { email: string | null }).email ??
+      ""
+    ).trim().toLowerCase()
     const requestedEmail = body.email === undefined ? null : String(body.email).trim().toLowerCase()
 
     if (requestedEmail !== null && requestedEmail !== currentEmail) {
@@ -103,7 +110,7 @@ export async function POST(request: Request) {
       // Re-verify the password even though the user is signed in: a stolen
       // session should not be enough to move the account to another inbox.
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: currentEmail || user.email!,
+        email: user.email ?? currentEmail,
         password: body.currentPassword,
       })
       if (signInError) {
